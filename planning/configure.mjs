@@ -10,6 +10,9 @@ const same = process.argv.includes('--allow-same-site-pages');
 if (same !== (zone === 'dioo.dev')) throw Error('Only dioo.dev requires explicit --allow-same-site-pages consent.');
 if (!zone || domainToASCII(zone) !== zone || !/^([a-z0-9][a-z0-9-]*\.)+[a-z]{2,}$/.test(zone)
     || /\.dioo\.dev$/.test(zone)) throw Error('OA_CONTENT_ZONE must be a registered domain.');
+const { OA_ACCESS_TEAM: team, OA_ACCESS_AUD: aud } = process.env;
+if (!/^[a-z0-9-]+[.]cloudflareaccess[.]com$/.test(team ?? '') || !/^[a-f0-9]{64}$/.test(aud ?? ''))
+  throw Error('Set OA_ACCESS_TEAM to the Access team hostname and OA_ACCESS_AUD to the library application audience.');
 const template = readFileSync(new URL('wrangler.jsonc', dir), 'utf8');
 const config = JSON.parse(template.replace(/^\s*\/\/.*$/gm, ''));
 if (config.d1_databases.length !== 1 || config.d1_databases[0].binding !== 'DB') throw Error('Review upstream D1 changes.');
@@ -20,7 +23,7 @@ Object.assign(config, {
     ...(same ? {OA_CONTENT_SAME_SITE:'true', OA_SAME_SITE_PAGES:'true'} : {}),
     OA_APP_ORIGIN: 'https://artifacts.dioo.dev',
     OA_CONTENT_ORIGIN: 'https://{id}-oa.' + zone,
-    OA_AUTH: '[]', OA_SIGNUP: 'owners-only', OA_PUBLIC_ACCESS: 'false', OA_GUESTS: 'false',
+    OA_AUTH: JSON.stringify([{kind:'cloudflare-access',teamDomain:'https://' + team,aud}]), OA_SIGNUP: 'owners-only', OA_PUBLIC_ACCESS: 'false', OA_GUESTS: 'false',
     OA_SHARE_PEOPLE: 'none', OA_PAGE_NETWORK: 'self', OA_MCP_EVENTS: 'webhook'
   }
 });

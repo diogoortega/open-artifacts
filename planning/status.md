@@ -15,8 +15,12 @@
 - Verified anonymous HTTPS requests to the index, a sample /a/ path, /mcp and both frame formats returned Access redirects. Verified workers.dev and preview URLs are disabled. The additional 30 local Worker config, plugin and hub tests passed. Local plugin startup accepted the production settings against a fake database.
 - Webhook mode is configured, with no live subscription. Signed-out /mcp returns a browser redirect ahead of the application's OAuth challenge. A cloud client needs a compatible authenticated connection through both layers. Do not treat a successful Worker deployment as proof of webhook delivery.
 
+## Owner login fix
+
+The dashboard email differed from the Access identity. Updated the sole owner and restricted both app policies to that verified individual without changing the shared domain policy. Switched from the example plugin to the built-in cloudflare-access provider. All ten provider tests passed and the signed-in library loaded. Keep the owner email private.
+
 ## Next checks
 
-1. Confirm the owner can load the library, then render a harmless interactive Page on desktop and phone. Check that the Access redirects for dynamically named frames do not interrupt embedding.
+1. Render a harmless interactive Page on desktop and phone. Check that the Access redirects for dynamically named frames do not interrupt embedding.
 2. Confirm cloud client support for Access credentials during discovery, token exchange and calls. Do not enable Access Managed OAuth over the existing OAuth server without an integration design.
 3. Follow the [cloud feedback test](deployment.md#cloud-feedback-test). Record verification outcomes here. Keep service identifiers and signed URLs private.
