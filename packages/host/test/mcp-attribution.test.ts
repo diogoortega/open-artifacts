@@ -56,3 +56,32 @@ test('two grants for the same owner keep separate names across edits and comment
     assert.equal(host.actions.at(-1)?.args.agentName, name);
   }
 });
+
+test('the verified OAuth pair survives a reconnect and separates two people with the same name', async t => {
+  const host = await makeMcpHost({ env: { OA_MCP_ATTRIBUTION: '1' } });
+  t.after(() => host.close());
+  const one = await host.person('One');
+  const two = await host.person('Two');
+  const clientId = 'https://chatgpt.com/oauth/codex/client.json';
+  const redirectUri = 'https://client.example/callback';
+  host.documents.set(clientId, { body: JSON.stringify({ client_id: clientId, client_name: 'Codex', redirect_uris: [redirectUri] }) });
+  async function post(person: typeof one) {
+    await host.catalog.setDisplayName(person.user.id, 'Alex');
+    const row = await host.artifact(person.user);
+    const token = (await host.connect(person.cookie, { clientId, redirectUri })).access_token;
+    const url = 'open-artifacts://artifact/' + row.id;
+    host.threads.set(row.id, [{ id: 'th1', agent: true, status: 'open', messages: [] }]);
+    const reply = await host.tool(token, 'ArtifactComments', { action: 'reply', url, thread_id: 'th1', text: 'Ready', agentIdentity: 'fake' });
+    assert.equal(reply.replied, true);
+    const actor = host.actions.at(-1)?.args.agentIdentity;
+    assert.ok(typeof actor === 'string' && actor !== 'fake');
+    await host.tool(token, 'Artifact', { action: 'publish', url, files: { 'index.html': 'ok' } });
+    const [audit] = await host.catalog.listAudit({ artifactId: row.id, actionPrefix: 'mcp.edit' });
+    assert.equal((audit?.detail as { agentIdentity: string }).agentIdentity, actor);
+    assert.equal((audit?.detail as { userId: string }).userId, person.user.id);
+    return actor;
+  }
+  const first = await post(one);
+  assert.notEqual(await post(two), first);
+  assert.equal(await post(one), first);
+});

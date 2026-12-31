@@ -3051,3 +3051,7 @@ storage is keyed by that id (the whiteboard keeps its camera, saved copy, load m
 in a corner column reports `toastPlace` (the column's foot, from the frame's top and end edges); the Shell's own toasts
 then stack down from there (`frame-toasts.ts`), and go back to the Shell's corner while the page reports none or is
 hidden under a Shell dialog, the Share panel included.
+
+## Hosted fork identity model
+
+The [profile and actor design](../../planning/identities.md) separates login, display name and OAuth client identity. The catalog owns the account-to-client mapping. The host passes an opaque identity into comment actions and records the verified account in audit details. Viewer roles remain independent of attribution.

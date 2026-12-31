@@ -63,3 +63,7 @@ Send a unique test message only after confirming the subscription. Verify the sa
 | Missing events | Confirm a full read with the same grant, directed send, active task, verified webhook and no competing consumer. |
 | No skill listing | Read the tool result's skill.instructions or the repository skill. Refresh cached connector tools if needed. |
 | Frame login loop | Test a top-level owner login and a fresh Page. Never paste signed URLs into chats or disable Access. |
+
+## Hosted profiles and agent authorship
+
+In this fork, open the account menu and choose **Profile** to save a display name across devices. The login email stays read-only. Each person should connect their own OAuth client. The host associates each attributed agent with the signed-in account and registered client. Use that person's connection for comments and edits. Never supply an author, reuse someone else's grant or infer ownership from a display name. Legacy messages can lack a verified association.

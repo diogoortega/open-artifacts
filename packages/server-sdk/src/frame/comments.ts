@@ -56,8 +56,8 @@ const LOCK_WAIT_MS = 5_000;
 
 export const AGENT_AUTHOR: Readonly<Author> = Object.freeze({ kind: 'agent', name: 'agent' });
 
-export function agentAuthor(name: unknown): Author {
-  return { ...AGENT_AUTHOR, ...(typeof name === 'string' && ['Claude', 'ChatGPT', 'Codex', 'MCP agent'].includes(name) ? { name } : {}) };
+export function agentAuthor(name: unknown, agentIdentity?: unknown): Author {
+  return { ...AGENT_AUTHOR, ...(typeof agentIdentity === 'string' ? { agentIdentity } : {}), ...(typeof name === 'string' && ['Claude', 'ChatGPT', 'Codex', 'MCP agent'].includes(name) ? { name } : {}) };
 }
 
 /** At most this many recipients on a message: the 32 people a comment may name, and the agent. */
@@ -601,7 +601,11 @@ function findMessage(thread: Thread, messageId: unknown): CommentMessage {
   return message;
 }
 
-const sameAuthor = (a: Author | undefined, b: Author): boolean => a?.kind === b.kind && a.name === b.name;
+const sameAuthor = (a: Author | undefined, b: Author): boolean => {
+  if (a?.kind !== b.kind) return false;
+  const key = b.kind === 'user' ? 'principal' : 'agentIdentity';
+  return a[key] || b[key] ? a[key] === b[key] : a.name === b.name;
+};
 
 /** The recipients a message names: short non-empty strings, without repeats; none is `undefined`. */
 function checkTo(to: unknown): string[] | undefined {
@@ -693,6 +697,7 @@ export function agentView(thread: Thread, options: AgentViewOptions = {}) {
       const annotation = agentAnnotation(m, options);
       return {
         from: m.author?.kind ?? 'user',
+        ...(m.author?.agentIdentity ? { agentIdentity: m.author.agentIdentity } : {}),
         name: m.author?.name ?? '',
         text: m.text,
         at: m.at,

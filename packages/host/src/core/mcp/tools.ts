@@ -319,7 +319,7 @@ interface AgentThread {
   id: string;
   agent?: unknown;
   status?: unknown;
-  messages?: Array<{ name?: string; from?: unknown; text?: unknown; at?: unknown; editedAt?: unknown }>;
+  messages?: Array<{ agentIdentity?: string; name?: string; from?: unknown; text?: unknown; at?: unknown; editedAt?: unknown }>;
 }
 
 function sinceOf(value: unknown): number {
@@ -427,7 +427,7 @@ export class HostTools {
     if (!name) return;
     await this.#ctx.catalog.appendAudit({
       actorKind: 'agent', actorId: this.#agent.id, artifactId: id, action: 'mcp.edit',
-      detail: { name, operation, ...(paths ? { paths: paths.slice(0, 50) } : {}) },
+      detail: { name, agentIdentity: this.#agent.agentIdentity, userId: this.#agent.user.id, operation, ...(paths ? { paths: paths.slice(0, 50) } : {}) },
     });
   }
 
@@ -988,7 +988,7 @@ export class HostTools {
     if (into !== null) await this.#ctx.catalog.moveArtifactToFolder(id, into, { from: null });
     else if (args.library_folder === undefined) await fileInDefaultFolder(this.#ctx, this.#s, this.#agent, row, 'mcp');
     emitEvent(this.#ctx, 'artifact.created', { ...eventBase(row, this.#agent), via: 'mcp' });
-    await this.#ctx.catalog.appendAudit({ actorKind: 'agent', actorId: this.#agent.id, artifactId: id, action: 'artifact.create', detail: { type: typeId, via: 'mcp', ...(this.#agent.clientAuthor ? { name: this.#agent.clientAuthor } : {}), ...(published ? { typeUid: published.row.uid, version: published.row.version } : {}) } });
+    await this.#ctx.catalog.appendAudit({ actorKind: 'agent', actorId: this.#agent.id, artifactId: id, action: 'artifact.create', detail: { type: typeId, via: 'mcp', ...(this.#agent.clientAuthor ? { name: this.#agent.clientAuthor, agentIdentity: this.#agent.agentIdentity, userId: this.#agent.user.id } : {}), ...(published ? { typeUid: published.row.uid, version: published.row.version } : {}) } });
     this.#s.events.emit('artifact-changed', { id, author: MCP_AUTHOR });
     // What this connection made is one it touched: feedback on it reaches the connection as events.
     if (this.#config.events) await this.#store.saw(this.#agent.id, id, (await this.#changes(id)).etags);
@@ -1112,7 +1112,7 @@ export class HostTools {
     }
     const paths = written.map((w) => w.path);
     if (paths.length && versioned) {
-      await this.#historyCall(artifact, HISTORY_ACTIONS.record, { paths, author: { id: this.#agent.id, name: this.#agent.clientAuthor ?? this.#agent.label } }).catch(() => undefined);
+      await this.#historyCall(artifact, HISTORY_ACTIONS.record, { paths, author: { id: this.#agent.agentIdentity ?? this.#agent.id, name: this.#agent.clientAuthor ?? this.#agent.label } }).catch(() => undefined);
     }
     if (paths.length) {
       await this.#recordEdit(id, 'publish', paths);
@@ -1615,6 +1615,7 @@ export class HostTools {
   async #comments(args: Omit<ArtifactCommentsArgs, 'action'> & { action: ArtifactCommentsArgs['action'] | 'create' }): Promise<ToolCallResult> {
     if (args.action === 'wait') return this.#wait(args);
     const author = this.#agent.clientAuthor;
+    const agentIdentity = this.#agent.agentIdentity;
     if (!(author && args.action === 'create') && !(COMMENTS_ACTIONS as readonly string[]).includes(args.action)) throw invalid('action: read, reply, resolve, reopen or wait.');
     const { artifact } = await this.#reach(args.url, 'commenter', 'comments', args.action === 'read' ? 'read its comments' : 'answer its comments');
     const none = httpError('unsupported', `${artifact.type} has no comments.`);
@@ -1624,7 +1625,7 @@ export class HostTools {
     if (args.action === 'create') {
       if (!author || typeof args.text !== 'string' || !args.text.trim() || args.thread_id || args.resolve) throw invalid('create needs url and text only.');
       if (new TextEncoder().encode(args.text).byteLength > REPLY_MAX_BYTES) throw invalid('Comment exceeds 4096 bytes.');
-      return { url, ...(await comments('open-artifacts.comments.create', { agentName: author, text: args.text })) };
+      return { url, ...(await comments('open-artifacts.comments.create', { agentName: author, agentIdentity, text: args.text })) };
     }
     const allThreads = async (): Promise<AgentThread[] | null> => {
       const out = await comments('open-artifacts.comments.read', { all: true });
@@ -1652,18 +1653,18 @@ export class HostTools {
         if (bytes > REPLY_MAX_BYTES) throw invalid(`A reply is at most ${REPLY_MAX_BYTES} bytes; this one is ${bytes}.`, REPLY_TOO_LONG_FIX);
         const thread = await threadOf(args.thread_id);
         if (notSent(thread)) return { url, thread_id: thread.id, replied: false, note: NOT_SENT_NOTE };
-        const last = (thread.messages ?? []).filter((m) => m.from === 'agent' && (!author || m.name === author)).at(-1);
+        const last = (thread.messages ?? []).filter((m) => m.from === 'agent' && (agentIdentity ? m.agentIdentity === agentIdentity : !author || m.name === author)).at(-1);
         if (!args.acknowledge_duplicate && typeof last?.text === 'string' && last.text.trim() === args.text.trim()) {
           throw httpError('duplicate', 'This is the same as your last reply in this thread: nothing was sent.', { fix: DUPLICATE_FIX });
         }
-        return { url, replied: true, ...(await comments('open-artifacts.comments.reply', { ...(author ? { agentName: author } : {}), thread_id: thread.id, text: args.text, resolve: !!args.resolve })) };
+        return { url, replied: true, ...(await comments('open-artifacts.comments.reply', { ...(author ? { agentName: author, agentIdentity } : {}), thread_id: thread.id, text: args.text, resolve: !!args.resolve })) };
       }
       case 'resolve':
       case 'reopen': {
         if (!args.thread_id) throw invalid(`${args.action} needs thread_id.`);
         const thread = await threadOf(args.thread_id);
         if (notSent(thread)) return { url, thread_id: thread.id, changed: false, note: NOT_SENT_NOTE };
-        return { url, changed: true, ...(await comments('open-artifacts.comments.resolve', { ...(author ? { agentName: author } : {}), thread_id: thread.id, reopen: args.action === 'reopen' })) };
+        return { url, changed: true, ...(await comments('open-artifacts.comments.resolve', { ...(author ? { agentName: author, agentIdentity } : {}), thread_id: thread.id, reopen: args.action === 'reopen' })) };
       }
       default:
         throw invalid('action: read, reply, resolve, reopen or wait.');

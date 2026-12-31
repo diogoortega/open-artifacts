@@ -366,6 +366,8 @@ export interface TypeServerHosting {
   frameAncestors?: readonly string[];
   /** Display name of the artifact's owner (the page's `owner` viewer keeps id `'owner'`). */
   ownerName(id: string): string;
+  /** Verified account behind the owner role alias, kept out of the public viewer. */
+  commentPrincipal?(viewer: Viewer): string | undefined;
   /**
    * The design system a record installed in artifact `id` names (`source`: the record's `artifact`, an address
    * `open-artifacts://artifact/<id>`), when `viewer` may open it (the artifact's owner, for its agent's `check`): its
@@ -2560,7 +2562,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
 
       default:
         if (artifact.history && (await artifact.history.handle(route, req, res, url, who))) return;
-        if (artifact.db && (await artifact.db.handle(route, req, res, url, who.role === 'owner' ? undefined : { name: who.name, client: author, id: who.id, role: who.role }))) {
+        if (artifact.db && (await artifact.db.handle(route, req, res, url, who.role === 'owner' && !hosting ? undefined : { name: who.name, client: author, id: hosting?.commentPrincipal?.(who) ?? who.id, role: who.role }))) {
           if (route === API.dbWrite) noteGuestWrite(artifact, who);
           return;
         }

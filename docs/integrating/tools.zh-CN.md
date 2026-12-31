@@ -222,3 +222,7 @@ await oa.wrote(['/path/to/artifact/project/slide-1.html'], { session: 'chat-1', 
 - [唤醒](wake.zh-CN.md)：结果里的 `messages` 是什么，以及它们的其他送达方式。
 - [Harness API 参考](../spec/harness-api.zh-CN.md)：`tools.list`、`tools.call`、`agent.wrote`、`artifact.open`。
 - [Agent 使用指南](../agent-guide.zh-CN.md)：从 Agent 这一侧看这些工具。
+
+## 托管版个人资料和智能体署名
+
+在本分支的账户菜单中选择 **个人资料** 即可保存跨设备使用的显示名称。登录邮箱只读。每位用户都应自行授权 OAuth 客户端。服务器根据登录账户和注册客户端确定智能体身份。评论和编辑时请使用本人的连接。请勿指定作者、借用他人的授权或根据显示名称推断归属。旧消息可能没有经过验证的身份关联。

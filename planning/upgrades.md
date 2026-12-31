@@ -30,3 +30,7 @@ Review the grant lookup in catalog.ts, mcp/attribution.ts and the hosted tool de
 - Review packages/host/src/core/mcp/cimd.ts and mcp-oauth.test.ts. Retire the ChatGPT dual-mode exception only when upstream supports the same verified public client and rejects unrelated confidential clients. Retest both clients without a shared credential.
 - Compare upstream skill discovery with [the overlay](skills.md). Prefer upstream dispatch if it passes the manifest, resource, tool pairing and error tests. Preserve the inline fallback for clients that cannot read resources. Rebuild both the skill and the Worker.
 - Use two connections to a disposable Page. Check a conditional edit, stale write refusal, visibility of the latest revision and resolved thread, then a single event consumer. Keep private test details out of the log.
+
+## Profile migration
+
+Reserve 1000001 for the [identity model](identities.md). Check for upstream conflicts and preserve per-version migration checks even if lower upstream versions arrive later. Back up the catalog before deployment. For rollback leave the nullable column, actor table and comment metadata in place. Older code ignores the profile preference and can lose attribution on new writes. Pause collaboration until the stable identity checks are restored.

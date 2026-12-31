@@ -7,9 +7,9 @@
  * address, and Sign out goes there (the menu says so when `auth.me` names Access among the site's sign-ins).
  */
 
-import { ExternalLink, LogIn, LogOut } from 'lucide-react';
+import { ExternalLink, LogIn, LogOut, UserRound } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Button, Menu, MenuItem, MenuLabel, MenuSeparator, toast } from '@openartifactsai/ui';
+import { Button, Dialog, Menu, MenuItem, MenuLabel, MenuSeparator, toast } from '@openartifactsai/ui';
 import type { HomeCloud } from '../lib/cloud.ts';
 import { accessLogoutOf, leavesSite, signInHref, signsInThroughAccess, siteLinks } from '../lib/cloud.ts';
 import { forgetSiteAccountKeys } from '../lib/models-backend.ts';
@@ -75,6 +75,7 @@ function openSiteLink(href: string, cloud: unknown): void {
 /** The account control: the signed-in person's menu (with the site's own links), or Sign in. */
 export function Account({ cloud }: { cloud: Pick<HomeCloud, 'user' | 'signInUrl' | 'signOutUrl' | 'site'> }) {
   const user = cloud.user;
+  const [profile, setProfile] = useState(false);
   const links = siteLinks(cloud.site, 'account-menu');
   const [access, setAccess] = useState(false);
   useEffect(() => {
@@ -94,6 +95,7 @@ export function Account({ cloud }: { cloud: Pick<HomeCloud, 'user' | 'signInUrl'
     );
   }
   return (
+    <>
     <Menu
       align="end"
       trigger={
@@ -117,6 +119,7 @@ export function Account({ cloud }: { cloud: Pick<HomeCloud, 'user' | 'signInUrl'
         </span>
       </MenuLabel>
       <MenuSeparator />
+      <MenuItem icon={<UserRound className="size-3.5" />} onSelect={() => setProfile(true)}>{t('profileTitle')}</MenuItem>
       {links.map((link) => (
         <MenuItem key={`${link.label} ${link.href}`} icon={<ExternalLink className="size-3.5" />} onSelect={() => openSiteLink(link.href, cloud)}>
           {link.label}
@@ -127,5 +130,51 @@ export function Account({ cloud }: { cloud: Pick<HomeCloud, 'user' | 'signInUrl'
         {access ? t('signOutAccess') : t('signOut')}
       </MenuItem>
     </Menu>
+    {profile && <Profile user={user} access={access} close={() => setProfile(false)} />}
+    </>
+  );
+}
+
+function Profile({ user, access, close }: { user: NonNullable<HomeCloud['user']>; access: boolean; close: () => void }) {
+  const [name, setName] = useState(user.name);
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+  async function save() {
+    if (saving || !name.trim()) return;
+    setSaving(true);
+    try {
+      const result = await fetch('/api/open-artifacts.auth.profile', {
+        method: 'POST', credentials: 'same-origin', redirect: 'error',
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }),
+      });
+      if (!result.ok || !(await result.json()).name) throw new Error();
+      location.reload();
+    } catch {
+      setFailed(true);
+      setSaving(false);
+    }
+  }
+  return (
+    <Dialog open onOpenChange={(open) => { if (!open && !saving) close(); }} title={t('profileTitle')} className="w-[min(400px,calc(100vw-2rem))] text-sm">
+      <form className="flex flex-col gap-5 pt-3" onSubmit={(event) => { event.preventDefault(); void save(); }}>
+        <div className="flex items-center gap-3">
+          <Avatar id={user.id} name={name.trim() || user.name} avatar={user.avatar} size={40} />
+          <div className="min-w-0">
+            <div className="truncate font-medium">{user.email}</div>
+            {access && <div className="text-xs text-muted">{t('profileAccess')}</div>}
+          </div>
+        </div>
+        <label className="flex flex-col gap-2 font-medium">
+          {t('profileName')}
+          <input required maxLength={64} value={name} disabled={saving} onChange={(event) => { setName(event.target.value); setFailed(false); }}
+            className="rounded-lg border border-border bg-surface px-3 py-2 font-normal text-fg focus:outline-accent" />
+        </label>
+        {failed && <div role="alert">{t('profileError')}</div>}
+        <div className="flex justify-end gap-2">
+          <Button type="button" variant="ghost" disabled={saving} onClick={close}>{t('cancel')}</Button>
+          <Button type="submit" disabled={saving || !name.trim() || name.trim() === user.name}>{t('save')}</Button>
+        </div>
+      </form>
+    </Dialog>
   );
 }

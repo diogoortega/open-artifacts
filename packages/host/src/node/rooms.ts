@@ -272,6 +272,7 @@ export async function createRooms(options: RoomsOptions): Promise<HostRooms> {
     shellUrl: (id) => appOrigin + shellPath(id),
     appOrigin,
     frameAncestors: config.frameAncestors,
+    commentPrincipal: (viewer) => refOfViewer(viewer)?.id,
     ownerName: (id) => ownerNames.get(id)?.name ?? 'Owner',
     mayAskAgent: (id, viewer) => viewer.role === 'editor' && editorsAsk.get(id) === true,
     mayExport: (id, viewer) => viewer.role === 'owner' || viewer.role === 'editor' || viewer.role === 'commenter' || (viewer.role === 'viewer' && viewersExport.get(id) === true),

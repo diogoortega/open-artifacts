@@ -76,6 +76,7 @@ export interface GuestPrincipal {
 export interface AgentPrincipal {
   /** Display name derived from a hosted OAuth grant, never from tool input. */
   clientAuthor?: string;
+  agentIdentity?: string;
   kind: 'agent';
   /** The agent token's id. */
   id: string;
@@ -231,6 +232,7 @@ export interface SiteSampleSetting {
 export type SiteRole = 'admin' | 'member';
 
 export interface UserRecord {
+  preferredName?: string;
   id: string;
   name: string;
   /** Lower case. */

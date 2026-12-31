@@ -478,6 +478,20 @@ export function authRoutes<C extends BaseCtx>(router: Router<C>, deps: ProviderD
     return json({ signedOut: true }, { headers });
   });
 
+  router.post('/api/open-artifacts.auth.profile', async (request, ctx) => {
+    assertSameOrigin(request, ctx.config);
+    if (request.headers.get('origin') !== ctx.config.appOrigin) throw httpError('not_granted', 'Open your profile on this site.', { status: 403 });
+    const { principal } = await authenticate(request, ctx);
+    if (principal.kind !== 'user' || request.headers.has('authorization')) throw httpError('unauthorized', 'Sign in to edit your profile.', { status: 401 });
+    const body = await readJson<{ name?: unknown }>(request);
+    const name = typeof body?.name === 'string' ? body.name.normalize('NFC').trim() : '';
+    if (!name || name.length > 64 || Object.keys(body).length !== 1 || /[\p{Cc}\p{Bidi_Control}\p{Zl}\p{Zp}]/u.test(name) || !/[^\p{Cf}\s]/u.test(name)) {
+      throw httpError('invalid_argument', 'Choose a display name of 1–64 visible characters.');
+    }
+    await ctx.catalog.setDisplayName(principal.id, name);
+    return json({ name });
+  });
+
   router.get('/api/open-artifacts.auth.me', async (request, ctx) => {
     const auth = await authenticate(request, ctx);
     if (auth.invalid.includes('bearer')) return bearerRefused();

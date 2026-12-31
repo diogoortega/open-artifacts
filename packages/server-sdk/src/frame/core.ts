@@ -1275,7 +1275,7 @@ export class FrameCore {
    */
   private threadView(viewer: FrameViewer, forShell: boolean): (t: Thread) => Record<string, unknown> {
     if (forShell) return (t) => ({
-      ...pageThread(t),
+      ...pageThread(t, viewer),
       canModerate: this.canModerate(viewer, t),
       ...(t.delivery?.state === 'failed' || t.delivery?.state === 'unknown' ? { deliveryStatus: t.delivery.state } : {}),
     });
@@ -2154,7 +2154,7 @@ const bufferOf = (bytes: Uint8Array): Buffer => (Buffer.isBuffer(bytes) ? bytes 
 const numberOrUndefined = (v: string | null): number | undefined => (v === null || v === '' || !Number.isFinite(Number(v)) ? undefined : Number(v));
 
 /** A thread as a page sees it. */
-function pageThread(t: Thread): Record<string, unknown> {
+function pageThread(t: Thread, viewer?: FrameViewer): Record<string, unknown> {
   let anchor: unknown = t.location?.custom;
   if (anchor === undefined) {
     try {
@@ -2176,7 +2176,9 @@ function pageThread(t: Thread): Record<string, unknown> {
     updatedAt: t.updatedAt,
     messages: t.messages.map((m) => {
       const annotation = pageAnnotation(m);
-      return { id: m.id, author: m.author, text: m.text, at: m.at, ...(m.assignee !== undefined ? { assignee: m.assignee } : {}), ...(annotation ? { annotation } : {}) };
+      const author = m.author.kind === 'agent' ? { kind: m.author.kind, name: m.author.name }
+        : viewer && m.author.principal === viewer.id ? { ...m.author, name: viewer.name } : m.author;
+      return { id: m.id, author, text: m.text, at: m.at, ...(m.assignee !== undefined ? { assignee: m.assignee } : {}), ...(annotation ? { annotation } : {}) };
     }),
   };
 }
@@ -2274,7 +2276,7 @@ export const frameActions: Record<string, ServerAction> = {
     hidden: true,
     run: (artifact, a) => {
       const site = frameOf(artifact);
-      const thread = site.comments.create({ text: a.text, author: agentAuthor(a.agentName), label: 'Whole artifact' });
+      const thread = site.comments.create({ text: a.text, author: agentAuthor(a.agentName, a.agentIdentity), label: 'Whole artifact' });
       site.commentsChanged();
       return { thread: agentView(thread, site.agentViewOptions()) };
     },
@@ -2283,7 +2285,7 @@ export const frameActions: Record<string, ServerAction> = {
     hidden: true,
     run: (artifact, a) => {
       const site = frameOf(artifact);
-      const { thread } = site.comments.addMessage(a.thread_id, agentAuthor(a.agentName), a.text, { resolve: !!a.resolve });
+      const { thread } = site.comments.addMessage(a.thread_id, agentAuthor(a.agentName, a.agentIdentity), a.text, { resolve: !!a.resolve });
       site.commentsChanged();
       return { thread: agentView(thread, site.agentViewOptions()) };
     },
@@ -2292,7 +2294,7 @@ export const frameActions: Record<string, ServerAction> = {
     hidden: true,
     run: (artifact, a) => {
       const site = frameOf(artifact);
-      const thread = site.comments.setResolved(a.thread_id, !a.reopen, agentAuthor(a.agentName));
+      const thread = site.comments.setResolved(a.thread_id, !a.reopen, agentAuthor(a.agentName, a.agentIdentity));
       site.commentsChanged();
       return { thread: agentView(thread, site.agentViewOptions()) };
     },

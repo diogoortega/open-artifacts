@@ -111,7 +111,7 @@ export async function signInWith(identity: ExternalIdentity, ctx: BaseCtx): Prom
   } else {
     if (user.disabledAt !== null) throw new SignInError('disabled', user.id);
     const patch: { name?: string; avatar?: string | null; email?: string; emailVerified?: boolean } = {};
-    if (identity.name && identity.name !== user.name) patch.name = identity.name;
+    if (!user.preferredName && identity.name && identity.name !== user.name) patch.name = identity.name;
     if (identity.avatar !== undefined && identity.avatar !== user.avatar) patch.avatar = identity.avatar;
     let moveEmailFrom: UserRecord | undefined;
     if (email && user.email === email && !user.emailVerified) {

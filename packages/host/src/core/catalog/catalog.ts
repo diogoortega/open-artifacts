@@ -248,6 +248,7 @@ export interface CatalogOptions {
 // Row shapes (snake_case, as stored)
 
 interface UserRow {
+  preferred_name: string | null;
   id: string;
   name: string;
   email: string | null;
@@ -403,7 +404,8 @@ function parseJson<T>(text: string | null, fallback: T): T {
 
 const toUser = (r: UserRow): UserRecord => ({
   id: r.id,
-  name: r.name,
+  name: r.preferred_name ?? r.name,
+  ...(r.preferred_name ? { preferredName: r.preferred_name } : {}),
   email: r.email,
   emailVerified: Number(r.email_verified) === 1,
   avatar: r.avatar,
@@ -772,6 +774,19 @@ export class Catalog {
       const row = await this.driver.get<AuditRow>('SELECT * FROM audit WHERE id = ?', [auditId]);
       if (row) this.onAudit(toAudit(row));
     }
+  }
+
+  async setDisplayName(id: string, name: string): Promise<void> {
+    await this.driver.run('UPDATE users SET preferred_name = ? WHERE id = ? AND disabled_at IS NULL', [name, id]);
+  }
+
+  /** One actor per account and OAuth client, independent of expiring grants and mutable names. */
+  async agentIdentity(userId: string, clientId: string): Promise<string> {
+    const lookup = () => this.driver.get<{ id: string }>('SELECT id FROM oa_agent_identities WHERE user_id = ? AND client_id = ?', [userId, clientId]);
+    const existing = await lookup();
+    if (existing) return existing.id;
+    await this.driver.run('INSERT INTO oa_agent_identities (id, user_id, client_id) VALUES (?, ?, ?) ON CONFLICT(user_id, client_id) DO NOTHING', [randomId('actor'), userId, clientId]);
+    return (await lookup())!.id;
   }
 
   async getUser(id: string): Promise<UserRecord | undefined> {

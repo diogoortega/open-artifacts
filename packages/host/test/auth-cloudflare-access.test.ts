@@ -262,3 +262,21 @@ test('a refused assertion is in the host log, one line per kind of refusal every
     await broken.close();
   }
 });
+
+test('profile belongs to the signed-in person and survives a new Access login', async () => {
+  const jwt = await signJwt(rsa, claims({ sub: 'profile-person', email: 'profile@example.com', name: 'Provider' }));
+  const headers = { [ACCESS_JWT_HEADER]: jwt };
+  const first = await me(headers);
+  const post = (body: unknown, origin = host.config.appOrigin) => host.fetch('/api/open-artifacts.auth.profile', {
+    method: 'POST', headers: { ...headers, origin, 'content-type': 'application/json' }, body: JSON.stringify(body),
+  });
+  assert.equal((await post({ name: 'Other' }, 'https://other.example')).status, 403);
+  for (const body of [{ name: ' ' }, { name: 'x'.repeat(65) }, { name: 'x\u202e' }, { name: 'X', id: 'other' }]) {
+    assert.equal((await post(body)).status, 400);
+  }
+  assert.equal((await post({ name: '  Alex ' })).status, 200);
+  const again = await me(headers);
+  assert.equal(again.body.principal.id, first.body.principal.id);
+  assert.equal(again.body.principal.email, 'profile@example.com');
+  assert.equal((again.body.principal as { name?: string }).name, 'Alex');
+});

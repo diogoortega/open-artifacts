@@ -39,7 +39,7 @@ Use Artifact with action read on a disposable Page through the subscribing conne
 
 ## Agent attribution
 
-OA_MCP_ATTRIBUTION=1 enables the hosted create action and client attribution. Ship the matching host, type server, Page actions and Shell together. Rebuild the Shell before the Worker. Reuse the existing OAuth grants and audit table. No storage migration is needed. The owner sees the latest mcp.edit entry after reload. Disable this flag to revert tool behavior. Existing comments and audit entries persist. Test a new thread on a disposable Page with two different grants. Confirm that providing an author argument cannot override the grant.
+OA_MCP_ATTRIBUTION=1 enables the hosted create action and client attribution. Ship the matching host, type server, Page actions and Shell together. Rebuild the Shell before the Worker. Existing grants remain valid. On first request the host applies [the additive profile migration](identities.md). Verify the signed-in name after reload and repeat the two-account attribution tests. The owner sees the latest mcp.edit entry after reload. Disable this flag to revert tool behavior. Existing comments and audit entries persist. Test a new thread on a disposable Page with two different grants. Confirm that providing an author argument cannot override the grant.
 
 ## Hosted guide release
 

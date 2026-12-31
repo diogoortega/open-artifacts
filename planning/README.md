@@ -5,6 +5,7 @@
 | Task | Start here |
 | --- | --- |
 | Connect a client, edit, hand off or respond to feedback | [Agent runbook](agents.md) |
+| Review profiles, agent ownership and collaborator readiness | [Identity model](identities.md) |
 | Check what actually worked | [Status and change log](status.md) |
 | Change a tool or its guide | [Skill delivery and tests](skills.md) |
 | Maintain Cloudflare Access, Worker and OAuth | [Deployment](deployment.md) |

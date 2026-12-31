@@ -653,8 +653,8 @@ export class DbHost {
     return this.options.localAgent === false ? {} : { root: this.root };
   }
 
-  private viewer(name?: string): Author {
-    return { kind: 'user', name: name ?? this.options.viewerName };
+  private viewer(name?: string, principal?: string): Author {
+    return { kind: 'user', name: name ?? this.options.viewerName, ...(principal ? { principal } : {}) };
   }
 
   private threadById(id: string): Thread {
@@ -755,7 +755,7 @@ export class DbHost {
             text: input.text,
             to: input.to,
             assignee: input.assignee,
-            author: this.viewer(as?.name),
+            author: this.viewer(as?.name, as?.id),
             ...(input.annotation !== undefined ? { annotation: input.annotation } : {}),
           }),
         );
@@ -767,7 +767,7 @@ export class DbHost {
         postOnly();
         const body = await readJson<Partial<CommentReplyRequest>>(req, MAX_ANNOTATED_COMMENT_BODY);
         const { thread } = await this.writeComment(() =>
-          this.comments.addMessage(body.threadId, this.viewer(as?.name), body.text, { to: body.to, assignee: body.assignee, ...(body.annotation !== undefined ? { annotation: body.annotation } : {}) }),
+          this.comments.addMessage(body.threadId, this.viewer(as?.name, as?.id), body.text, { to: body.to, assignee: body.assignee, ...(body.annotation !== undefined ? { annotation: body.annotation } : {}) }),
         );
         this.commentsChanged();
         sendJson(res, 200, { thread: pageThread(thread) } satisfies CommentThreadResponse);
@@ -782,7 +782,7 @@ export class DbHost {
       case API.commentsEdit: {
         postOnly();
         const body = await readJson<Partial<CommentEditRequest>>(req, MAX_COMMENT_BODY);
-        const thread = await this.writeComment(() => this.comments.editMessage(body.threadId, body.messageId, this.viewer(as?.name), body.text, body.to));
+        const thread = await this.writeComment(() => this.comments.editMessage(body.threadId, body.messageId, this.viewer(as?.name, as?.id), body.text, body.to));
         this.commentsChanged();
         sendJson(res, 200, { thread: pageThread(thread) } satisfies CommentThreadResponse);
         return true;
@@ -790,7 +790,7 @@ export class DbHost {
       case API.commentsReact: {
         postOnly();
         const body = await readJson<Partial<CommentReactRequest>>(req, MAX_COMMENT_BODY);
-        const thread = await this.writeComment(() => this.comments.react(body.threadId, body.messageId, this.viewer(as?.name), body.emoji, body.on !== false));
+        const thread = await this.writeComment(() => this.comments.react(body.threadId, body.messageId, this.viewer(as?.name, as?.id), body.emoji, body.on !== false));
         this.commentsChanged();
         sendJson(res, 200, { thread: pageThread(thread) } satisfies CommentThreadResponse);
         return true;
@@ -798,7 +798,7 @@ export class DbHost {
       case API.commentsResolve: {
         postOnly();
         const body = await readJson<Partial<CommentResolveRequest>>(req, MAX_COMMENT_BODY);
-        const thread = await this.writeComment(() => this.comments.setResolved(body.threadId, body.resolved !== false, this.viewer(as?.name)));
+        const thread = await this.writeComment(() => this.comments.setResolved(body.threadId, body.resolved !== false, this.viewer(as?.name, as?.id)));
         this.commentsChanged();
         sendJson(res, 200, { thread: pageThread(thread) } satisfies CommentThreadResponse);
         return true;
@@ -809,7 +809,7 @@ export class DbHost {
         if (typeof body.anchor !== 'string') throw new HttpError(400, 'invalid', 'anchor is a string.');
         if (body.from !== undefined && typeof body.from !== 'string') throw new HttpError(400, 'invalid', 'from is a string.');
         // A dragged pin says where it was: only its starter or the owner moves it, and only while it is still there.
-        const check = body.from === undefined ? undefined : { from: body.from, by: this.viewer(as?.name), owner: !as || as.role === 'owner' };
+        const check = body.from === undefined ? undefined : { from: body.from, by: this.viewer(as?.name, as?.id), owner: !as || as.role === 'owner' };
         const thread = await this.writeComment(() => this.comments.move(body.threadId, body.anchor, body.location, check));
         this.commentsChanged();
         sendJson(res, 200, { thread: pageThread(thread) } satisfies CommentThreadResponse);
@@ -833,7 +833,7 @@ export class DbHost {
         const thread = await this.sendThread(body.threadId, {
           unasked: body.unasked === true,
           ...(from ? { from } : {}),
-          ...(body.userText !== undefined ? { userText: body.userText, author: this.viewer(as?.name).name } : {}),
+          ...(body.userText !== undefined ? { userText: body.userText, author: this.viewer(as?.name, as?.id).name } : {}),
           ...(body.selectionSnapshot !== undefined ? { selectionSnapshot: body.selectionSnapshot } : {}),
         });
         sendJson(res, 200, { thread: pageThread(thread) } satisfies CommentThreadResponse);
@@ -900,17 +900,17 @@ export class DbHost {
           sent_tracked: true,
         };
       case 'open-artifacts.comments.create': {
-        const thread = await this.writeComment(() => this.comments.create({ text: args.text, author: agentAuthor(args.agentName), label: 'Whole artifact' }));
+        const thread = await this.writeComment(() => this.comments.create({ text: args.text, author: agentAuthor(args.agentName, args.agentIdentity), label: 'Whole artifact' }));
         this.commentsChanged();
         return { thread: agentView(thread, this.agentViewOptions()) };
       }
       case 'open-artifacts.comments.reply': {
-        const { thread } = await this.writeComment(() => this.comments.addMessage(args.thread_id, agentAuthor(args.agentName), args.text, { resolve: !!args.resolve }));
+        const { thread } = await this.writeComment(() => this.comments.addMessage(args.thread_id, agentAuthor(args.agentName, args.agentIdentity), args.text, { resolve: !!args.resolve }));
         this.commentsChanged();
         return { thread: agentView(thread, this.agentViewOptions()) };
       }
       case 'open-artifacts.comments.resolve': {
-        const thread = await this.writeComment(() => this.comments.setResolved(args.thread_id, !args.reopen, agentAuthor(args.agentName)));
+        const thread = await this.writeComment(() => this.comments.setResolved(args.thread_id, !args.reopen, agentAuthor(args.agentName, args.agentIdentity)));
         this.commentsChanged();
         return { thread: agentView(thread, this.agentViewOptions()) };
       }

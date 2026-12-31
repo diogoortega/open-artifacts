@@ -41,3 +41,18 @@ describe('moving a comment by its pin', async () => {
     assert.equal(store.move(thread.id, 'b').anchor, 'b');
   });
 });
+
+it('a rename preserves authorship and a matching display name grants no edit rights', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'oa-comment-profile-'));
+  try {
+    const store = new CommentStore(dir);
+    const thread = store.create({ text: 'Original', author: { ...ana, principal: 'one' } });
+    const message = thread.messages[0]!.id;
+    for (const other of [ana, { ...ana, principal: 'two' }]) {
+      assert.throws(() => store.editMessage(thread.id, message, other, 'Changed'), { status: 403 });
+    }
+    store.editMessage(thread.id, message, { ...bo, principal: 'one' }, 'Renamed');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

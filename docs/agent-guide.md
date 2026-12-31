@@ -689,3 +689,7 @@ come along ([Design](types/design.md#bring-a-design-over-from-claudeai),
     `--approve` fingerprint. Uninstall removes the exact launcher registration and folder. After changes, quit
     and reopen Gemini and check **Customize → Connectors → Custom apps**.
 - **Never impersonate or deceive**: Refuse artifacts that impersonate real organizations/people, forge genuine-looking receipts/reviews/records, or harvest passwords/payment details.
+
+## Hosted profiles and agent authorship
+
+In this fork, open the account menu and choose **Profile** to save a display name across devices. The login email stays read-only. Each person should connect their own OAuth client. The host associates each attributed agent with the signed-in account and registered client. Use that person's connection for comments and edits. Never supply an author, reuse someone else's grant or infer ownership from a display name. Legacy messages can lack a verified association.

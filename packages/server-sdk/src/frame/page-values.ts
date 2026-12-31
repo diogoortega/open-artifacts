@@ -38,6 +38,8 @@ export interface BlobList {
 }
 
 export interface Author {
+  principal?: string;
+  agentIdentity?: string;
   kind: 'user' | 'agent';
   name: string;
 }

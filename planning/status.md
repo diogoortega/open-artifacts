@@ -57,3 +57,9 @@ On a Claude-created Page, a conditional HTML edit and a new whole-artifact comme
 1. Exercise a fresh login on a phone and after Access session expiry.
 2. Verify a new named Claude reply and ChatGPT reply using refreshed connector schemas. Test independent Codex cloud access separately.
 3. Check webhook renewal and retries. Claude event support has not been demonstrated. Keep a single active consumer per handoff.
+
+## Account profiles and per-user agents
+
+Deployed the [identity model](identities.md) on the existing private Worker after backing up D1. Confirmed Profile saves the display name across a reload and keeps the Access address. Anonymous library access redirected and anonymous MCP returned 401. The connected hosted client successfully read an existing artifact. No invitations or Access policy changes.
+
+TypeScript, Shell, frame, Worker and Wrangler dry run passed. The targeted suite passed 562 checks with one Windows-only skip. Tests covered same-name people, separate clients, reconnect, attempted attribution override, edit audit linkage and renamed comment authors. Multi-account verification used local fixtures. Test real collaborators before enabling invitations. Existing unbound authors remain unchanged.

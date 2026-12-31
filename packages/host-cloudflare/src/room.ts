@@ -996,6 +996,7 @@ export class ArtifactRoom {
       appOrigin,
       frameAncestors: host.frameAncestors,
       ...(host.media ? { media: true } : {}),
+      commentPrincipal: (viewer) => refOfViewer(viewer)?.id,
       ownerName: () => this.ownerName,
       ...(host.mayAskAgent ? { mayAskAgent: (_: string, viewer: Viewer) => host.mayAskAgent!(id, viewer) } : {}),
       ...(host.mayExport ? { mayExport: (_: string, viewer: Viewer) => host.mayExport!(id, viewer) } : {}),
