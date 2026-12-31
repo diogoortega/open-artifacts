@@ -10,7 +10,7 @@
 | Maintain Cloudflare Access, Worker and OAuth | [Deployment](deployment.md) |
 | Bring in upstream fixes or roll back | [Upgrade checklist](upgrades.md) |
 
-ChatGPT has read and updated a hosted Page, replied and resolved a thread. A separate webhook test reached the originating chat. Personal Claude read the same saved revision and resolved conversation. Claude writes, Claude event delivery and a separate Codex cloud runtime remain unverified.
+ChatGPT has read and updated a hosted Page, replied and resolved a thread. A separate webhook test reached the originating chat. Personal Claude read the same saved revision and resolved conversation. Personal Claude also created a Page. Codex on the Mac edited it through its own OAuth connection and started a named comment thread. Claude event delivery and a separate Codex cloud runtime remain unverified.
 
 The hosted skill is live. Claude returned the correct guide and matching digest on both artifact and comment reads. See [the skill contract](skills.md) for client behavior and verification.
 

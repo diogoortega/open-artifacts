@@ -46,8 +46,14 @@ Deployed fca9578c0 to the existing Worker with OA_MCP_SKILLS=1. The TypeScript c
 
 The existing personal Claude connection returned matching skill URIs and digests on live Artifact and ArtifactComments reads. The digest matched the committed bundle. Both excerpts were tool-specific. Native skills/list and skills/get were tested on the authenticated test host in both protocol eras. Client-side discovery and ChatGPT consumption of the new excerpts remain separate checks.
 
+## Hosted attribution · 2026-12-31
+
+Deployed 483249228 with OA_MCP_ATTRIBUTION=1. The Mac previously had only the local Open Artifacts plugin. Added hosted-artifacts separately and completed the Codex OAuth flow. An already-running chat lacked the new native tools, so verification used Codex app-server MCP tool calls in a fresh ephemeral session without a model turn. Browser actions still use the signed-in person. Do not use browser writes as an agent fallback.
+
+On a Claude-created Page, a conditional HTML edit and a new whole-artifact comment were verified through MCP and the owner browser. Artifact options displayed the last agent edit and the comments panel identified Codex independently of the earlier browser post. No old authors were rewritten. Two-grant tests cover separate names, including identical client display labels. TypeScript, Shell and Worker builds passed. The targeted suite passed 423 tests and skipped one Windows-only file locking check on macOS.
+
 ## Next checks
 
 1. Exercise a fresh login on a phone and after Access session expiry.
-2. Test Claude conditional writes on a disposable Page and verify a second client sees the revision. Test independent Codex cloud access separately.
+2. Verify a new named Claude reply and ChatGPT reply using refreshed connector schemas. Test independent Codex cloud access separately.
 3. Check webhook renewal and retries. Claude event support has not been demonstrated. Keep a single active consumer per handoff.
