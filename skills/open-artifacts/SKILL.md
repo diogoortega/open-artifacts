@@ -6,6 +6,8 @@ argument-hint: <type or template> <what to make>
 
 # Make an artifact: `/open-artifacts <type or template> <what to make>`
 
+For a hosted artifact link, use the matching remote MCP connector and its hosted-artifacts skill when available. Read the current artifact before editing. This local workflow uses a separate library.
+
 **Send an existing doc to a service.** Before trying other tools, check `send_targets` in `Artifact {action: "read", url}`.
 For a local page link (`/a/art_…#…`), pass it to `read` and use the returned `url` (`open-artifacts://artifact/art_…`) below.
 `Artifact {action: "call", url, name: "send", args: {}}` lists destinations and fields. For a `ready`, `allowed` target,

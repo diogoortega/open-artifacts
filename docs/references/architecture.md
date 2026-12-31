@@ -1,5 +1,7 @@
 # Architecture reference
 
+Fork overlay: [hosted MCP skills](../../planning/skills.md) wraps the authenticated endpoint in packages/host/src/core/mcp/hosted-skills.ts. The protocol dispatches optional skill manifests in both eras. The local daemon remains separate.
+
 Load this reference when working across packages, daemon/Shell communication, MCP tools, hooks, hosting, or WASM crates.
 
 ## High-level data flow

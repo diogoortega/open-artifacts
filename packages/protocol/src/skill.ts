@@ -76,6 +76,8 @@ const DESCRIPTION =
 
 const HEADING = '# Make an artifact: `/{{command}} <type or template> <what to make>`';
 
+const HOSTED = 'For a hosted artifact link, use the matching remote MCP connector and its hosted-artifacts skill when available. Read the current artifact before editing. This local workflow uses a separate library.';
+
 const TYPED = `**Typed as a command, the words after this text end in an artifact, however small the request**, never in an answer in your
 reply (\`translate <one sentence>\` too). For a new one, first \`Artifact {action: "quickstart", type: "<first word>", intent: "<the rest>"}\`.`;
 
@@ -710,7 +712,7 @@ export function renderSkillBody(o: SkillOptions = {}, form: 'entry' | 'full' = '
   const parts =
     form === 'entry'
       ? [HEADING, rules, sendDoc, TYPED, callsSection(o), entrySteps(o), confirmNote(o.confirm)]
-      : [HEADING, rules, sendDoc, TYPED, INTRO, callsSection(o), WHERE, stepsSection(o), commentsSection(o), laterSection(o), newTypeSection(o)];
+      : [HEADING, rules, HOSTED, sendDoc, TYPED, INTRO, callsSection(o), WHERE, stepsSection(o), commentsSection(o), laterSection(o), newTypeSection(o)];
   return fill(parts.filter((part): part is string => !!part).join('\n\n'), o);
 }
 

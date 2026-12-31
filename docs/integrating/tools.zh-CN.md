@@ -1,5 +1,7 @@
 # Agent 工具
 
+**分支选项** · 开启 OA_MCP_SKILLS=1 后，托管端会将工具与 [Markdown 技能](../../planning/skills.md)关联。通过 skills/list、skills/get 和 resources/read 读取。成功结果中的 skill.instructions 提供对应步骤，错误和反馈消息的格式保持不变。
+
 [English](tools.md)
 
 读完后你能把 Open Artifacts 的工具交给你的 Agent，分清哪些调用需要人批准，知道一次调用会把什么发出电脑，限制一个会话能做的事，并报告 Agent 自己写的文件。

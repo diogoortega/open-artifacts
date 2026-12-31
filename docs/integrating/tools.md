@@ -1,5 +1,7 @@
 # The agent tools
 
+**Fork option** · With OA_MCP_SKILLS=1 the host pairs tools with a [Markdown skill](../../planning/skills.md). Discover it using skills/list, skills/get and resources/read. A successful result includes the relevant excerpt in skill.instructions. Errors and feedback messages retain their existing formats.
+
 [中文](tools.zh-CN.md)
 
 After reading this you can give your agent Open Artifacts' tools, tell which calls need the person's approval, know what

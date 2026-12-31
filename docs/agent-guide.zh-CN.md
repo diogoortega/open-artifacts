@@ -1,5 +1,7 @@
 # Agent 使用指南
 
+**托管分支** · 处理共享链接时使用[远程操作指南](../planning/agents.md)与[托管技能](../skills/hosted-artifacts/SKILL.md)。先读取文件，再按版本写入。检查回复时包含已解决的讨论。下方的本地技能使用独立的资料库。
+
 [English](agent-guide.md)
 
 本指南面向 **AI Agent**（以及为 Agent 配置工作流的开发者），帮助 Agent 快速掌握：何时该创建 Open Artifacts、如何调用工具或 CLI、如何处理页面评论，以及必须遵守的并发与安全规则。

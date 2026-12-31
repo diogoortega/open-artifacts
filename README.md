@@ -1,5 +1,7 @@
 # Open Artifacts
 
+> **Fork on custom** · [Start here](planning/README.md) for the private deployment, [agent instructions](planning/agents.md) and [hosted MCP skill](skills/hosted-artifacts/SKILL.md). The main branch mirrors upstream.
+
 English · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
 > **Formerly `baoyu-design`.** This project started as

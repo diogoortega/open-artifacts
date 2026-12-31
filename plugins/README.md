@@ -1,5 +1,7 @@
 # Open Artifacts plugins
 
+For the private hosted library, use a remote OAuth connector and the [hosted skill](../skills/hosted-artifacts/SKILL.md). See [client setup](../planning/agents.md). Local plugin installation alone does not configure hosted access.
+
 One skill, `open-artifacts`, and a plugin for each agent app that carries it. Every plugin runs the same local
 Open Artifacts daemon: one artifact server and one page frame (the Shell at `http://127.0.0.1:<port>/a/<id>`) for
 every type, with each type's own editor and comments inside. `/open-artifacts slides …` makes a deck,

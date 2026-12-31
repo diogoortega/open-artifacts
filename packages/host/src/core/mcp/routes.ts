@@ -53,6 +53,7 @@ import { HostFeedbackEvents, type EventStreamOptions } from './events.ts';
 import { authorizationServerMetadata, bearerChallenge, MCP_SCOPES, OAUTH_PATHS, protectedResourceMetadata } from './metadata.ts';
 import { MCP_HARNESS, MCP_USE_MARK_MS, mcpOAuthRoutes, type RegistrationRate } from './oauth.ts';
 import type { McpServices } from './services.ts';
+import { withHostedSkills } from './hosted-skills.ts';
 import { HostTools } from './tools.ts';
 import { McpWebhooks } from './webhooks.ts';
 
@@ -318,8 +319,8 @@ export function mcpHandler(deps: McpRouteDeps): Handler<BaseCtx> {
   const post: McpPostDeps = {
     config,
     events: deps.services.events,
-    endpoint: (agent, ctx, feedback) =>
-      endpointOf(
+    endpoint: (agent, ctx, feedback) => {
+      const endpoint = endpointOf(
         new HostTools({ ctx, services: deps.services, config, agent, waitCapMs: deps.waitCapMs }),
         deps.services.version,
         ctx.config.contentOrigin,
@@ -338,7 +339,9 @@ export function mcpHandler(deps: McpRouteDeps): Handler<BaseCtx> {
               }),
             }
           : undefined,
-      ),
+      );
+      return config.hostedSkills ? withHostedSkills(endpoint) : endpoint;
+    },
     ...(deps.eventHeartbeat ? { heartbeat: deps.eventHeartbeat } : {}),
   };
 

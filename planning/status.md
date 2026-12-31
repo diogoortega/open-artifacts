@@ -1,6 +1,8 @@
 # Status and change log
 
-## 2026-12-31 · custom branch
+The following entries are chronological. For current setup see [the index](README.md).
+
+## Initial local validation · 2026-12-31
 
 - Based on upstream a3cfbac7b. Added planning links and a local config generator without modifying product code. Reuse the library instead of maintaining a duplicate index.
 - Corrected the app hostname to artifacts.dioo.dev. Commit 3d2a04d7b added optional one-domain HTML after v0.42.0. Selected dioo.dev for generated frame subdomains. Both layouts passed local dry runs with dummy IDs. No live routes applied.
@@ -10,10 +12,10 @@
 
 ## Deployment · 2026-12-31
 
-- Confirmed dioo.dev active in InfoTech AI. Provisioned the open-artifacts D1 catalog and Worker with ROOMS and HUB. The build uses planning/plugins.mjs to bundle the upstream header-auth plugin. Only signed Access assertions for the library audience should establish browser identity. No owner-key fallback.
+- Confirmed dioo.dev active in InfoTech AI. Provisioned the open-artifacts D1 catalog and Worker with ROOMS and HUB. This initial build used the now-retired planning/plugins.mjs to bundle the upstream header-auth plugin. Only signed Access assertions for the library audience should establish browser identity. No owner-key fallback.
 - Deployed first without routes, then attached the library hostname. Automatic review flagged the original frame coverage gap. Created and verified a second Access application for the frame suffix, with one owner allow rule on each application. After explicit owner approval, added the proxied wildcard AAAA pointing to 100:: and attached only the scoped frame route.
 - Verified anonymous HTTPS requests to the index, a sample /a/ path, /mcp and both frame formats returned Access redirects. Verified workers.dev and preview URLs are disabled. The additional 30 local Worker config, plugin and hub tests passed. Local plugin startup accepted the production settings against a fake database.
-- Webhook mode is configured, with no live subscription. Signed-out /mcp returns a browser redirect ahead of the application's OAuth challenge. A cloud client needs a compatible authenticated connection through both layers. Do not treat a successful Worker deployment as proof of webhook delivery.
+- Initially, browser Access intercepted MCP discovery. The native OAuth routing below superseded that setup.
 
 ## Owner login fix
 
@@ -23,15 +25,23 @@ The dashboard email differed from the Access identity. Updated the sole owner an
 
 The first uploaded Page opened its shell, but a Cloudflare login in an iframe was blocked. Signing in at each frame origin as a top-level document worked. Added the optional OA_ACCESS_FRAMES switch in the Worker and config generator. The browser now visits fixed return endpoints on each frame origin before loading an authorized artifact. The first version required a document destination header and failed on the live site. The deployed version skips known iframe requests and also handles missing destination headers. The 30-minute host-only navigation hint grants no access. Signed-in users may see redirects on the first visit. URLs carrying arbitrary query parameters skip this behavior.
 
-Verified a fresh counter rendered automatically and incremented, then moved the counter to Trash. The timer loaded, responded to controls and preserved an agent-directed comment across visits. No cloud subscriber has claimed it. The timer was uploaded as a separate copy. Signed-out requests to the library, timer, MCP and both frame return hosts redirected to Access. The combined Worker and webhook suite passed 91 tests. No shared service credentials created.
+Verified a fresh counter rendered automatically and incremented, then moved the counter to Trash. The timer loaded, responded to controls and preserved an agent-directed comment across visits. At this stage there was no cloud subscriber. The timer was uploaded as a separate copy. Signed-out requests to the library, timer, MCP and both frame return hosts redirected to Access. The combined Worker and webhook suite passed 91 tests. No shared service credentials created.
 
 ## Hosted OAuth and feedback · 2026-12-31
 
 - Limited the Access exceptions to the nine MCP and OAuth protocol paths in [deployment](deployment.md). Anonymous MCP POST returned 401. Authorization, index, artifact, device link and interactive frame requests still redirected to Access.
 - Deployed the ChatGPT client metadata compatibility patch after 64 OAuth, event and webhook tests passed. Connected the private ChatGPT plugin with read, write and comment scopes. Verified retrieval of an existing comment.
-- Verified a signed webhook subscription. Reading comments alone left the artifact unregistered. A full Artifact read registered it and a fresh directed comment reached the webhook successfully. The event triggered a cloud task and the original ChatGPT conversation quoted the new comment without polling. Paused the one-time test. No revisions made.
+- Verified a signed webhook subscription. Reading comments alone left the artifact unregistered. A full Artifact read registered it and a fresh directed comment reached the webhook successfully. The event triggered a cloud task and the original ChatGPT conversation quoted the new comment without polling. Paused the one-time test. This receipt test did not edit the Page.
+
+## Cross-client workflow · 2026-12-31
+
+- The ChatGPT cloud thread revised the same hosted Page on explicit request. A browser check confirmed the changed controls worked. The original thread contained one agent reply and was resolved. Other test threads stayed open.
+- Automatic feedback delivery and the requested edit were separate tests. The one-time task remained active after receipt until the originating conversation explicitly paused it. Verify task state after every test.
+- Connected personal Claude through its published OAuth identity. Claude independently read the updated source and the resolved thread, including the reply. No client-specific server patch was needed for Claude.
+- Added the optional hosted skills overlay and [maintenance guide](skills.md). The local daemon and third-party hosts default to the previous behavior.
 
 ## Next checks
 
-1. Repeat on a phone and after Access session expiry.
-2. Test a revision, reply and resolution on a disposable artifact. Check webhook renewal separately.
+1. Exercise a fresh login on a phone and after Access session expiry.
+2. Test Claude conditional writes on a disposable Page and verify a second client sees the revision. Test independent Codex cloud access separately.
+3. Check webhook renewal and retries. Claude event support has not been demonstrated. Keep a single active consumer per handoff.

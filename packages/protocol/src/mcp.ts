@@ -135,6 +135,8 @@ export function mcpTool(tool: ToolDefinition | Record<string, unknown>): Record<
   return { ...rest, _meta: { ...meta, ...(actions ? { [MCP_ACTIONS_META]: actions } : {}), ...(remoteActions ? { [MCP_REMOTE_ACTIONS_META]: remoteActions } : {}) } };
 }
 
+const SKILLS_EXTENSION = 'io.modelcontextprotocol/skills';
+
 /** What {@link serveMcp} needs from a server. */
 export interface McpEndpoint {
   /** The server's version, for `serverInfo`. */
@@ -156,6 +158,8 @@ export interface McpEndpoint {
    * and capabilities on each request, `server/discover`, `resultType`). Off: every request is answered as before.
    */
   modern?: boolean;
+  /** Optional Skills extension manifests. The Markdown itself is served via resources/read. */
+  skills?: readonly { uri: string }[];
   /** The Events extension (needs {@link modern}); absent: `events/*` is not found. */
   events?: {
     list(): McpEventType[];
@@ -185,7 +189,7 @@ export async function serveMcp(message: McpMessage, endpoint: McpEndpoint): Prom
       const apps = endpoint.apps(method, params?.capabilities);
       return reply({
         protocolVersion: negotiateProtocol(params?.protocolVersion),
-        capabilities: { tools: { listChanged: false }, ...(apps && endpoint.resources ? { resources: {} } : {}) },
+        capabilities: { tools: { listChanged: false }, ...(apps && endpoint.resources ? { resources: {} } : {}), ...(endpoint.skills ? { extensions: { [SKILLS_EXTENSION]: {} } } : {}) },
         serverInfo: { name: 'open-artifacts', version: endpoint.version },
         instructions: endpoint.instructions(apps),
       });
@@ -197,6 +201,13 @@ export async function serveMcp(message: McpMessage, endpoint: McpEndpoint): Prom
       return reply({});
     case 'tools/list':
       return reply({ tools: endpoint.tools(endpoint.apps(method, undefined)).map(mcpTool) });
+    case 'skills/list':
+    case 'skills/get': {
+      if (!endpoint.skills) return fail(RPC_ERRORS.methodNotFound, 'Method not found: ' + method);
+      if (method === 'skills/list') return reply({ skills: endpoint.skills });
+      const skill = endpoint.skills.find(entry => entry.uri === params?.uri);
+      return skill ? reply({ skill }) : fail(RPC_ERRORS.invalidParams, 'Unknown skill URI.');
+    }
     case 'resources/list':
       return reply({ resources: endpoint.resources?.list() ?? [] });
     case 'resources/templates/list':
@@ -255,7 +266,10 @@ async function serveModern(message: McpMessage, endpoint: McpEndpoint, era: { ve
           capabilities: {
             tools: {},
             ...(shows && endpoint.resources ? { resources: {} } : {}),
-            ...(endpoint.events ? { extensions: { [MCP_EVENTS_EXTENSION]: {} } } : {}),
+            ...(endpoint.events || endpoint.skills ? { extensions: {
+              ...(endpoint.events ? { [MCP_EVENTS_EXTENSION]: {} } : {}),
+              ...(endpoint.skills ? { [SKILLS_EXTENSION]: {} } : {}),
+            } } : {}),
           },
           instructions: endpoint.instructions(shows),
         },
@@ -266,6 +280,13 @@ async function serveModern(message: McpMessage, endpoint: McpEndpoint, era: { ve
       return complete({});
     case 'tools/list':
       return complete({ tools: endpoint.tools(apps()).map(mcpTool) }, true);
+    case 'skills/list':
+    case 'skills/get': {
+      if (!endpoint.skills) return fail(RPC_ERRORS.methodNotFound, 'Method not found: ' + method);
+      if (method === 'skills/list') return complete({ skills: endpoint.skills }, true);
+      const skill = endpoint.skills.find(entry => entry.uri === params?.uri);
+      return skill ? complete({ skill }, true) : fail(RPC_ERRORS.invalidParams, 'Unknown skill URI.');
+    }
     case 'resources/list':
       return complete({ resources: endpoint.resources?.list() ?? [] }, true);
     case 'resources/templates/list':

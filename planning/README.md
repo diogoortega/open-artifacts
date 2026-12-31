@@ -1,11 +1,17 @@
 # Private artifact library
 
-**Deployed to InfoTech AI.** The [library](https://artifacts.dioo.dev/) and frame hosts require owner-only Cloudflare Access. Signed-out checks and owner login passed. Interactive rendering and comment persistence passed in the desktop browser. ChatGPT OAuth, cloud comment retrieval and webhook delivery passed.
+**Use the custom branch.** [Open the library](https://artifacts.dioo.dev/) · [Remote MCP endpoint](https://artifacts.dioo.dev/mcp) · [Hosted skill](../skills/hosted-artifacts/SKILL.md)
 
-- [Status and change log](status.md)
-- [Deployment and privacy checks](deployment.md)
-- [Upgrades and rollback](upgrades.md)
+| Task | Start here |
+| --- | --- |
+| Connect a client, edit, hand off or respond to feedback | [Agent runbook](agents.md) |
+| Check what actually worked | [Status and change log](status.md) |
+| Change a tool or its guide | [Skill delivery and tests](skills.md) |
+| Maintain Cloudflare Access, Worker and OAuth | [Deployment](deployment.md) |
+| Bring in upstream fixes or roll back | [Upgrade checklist](upgrades.md) |
 
-The built-in library at https://artifacts.dioo.dev/ will list artifacts published to the site. Stable user links use /a/<id>. Files kept only on a laptop do not appear automatically. Internal frame addresses are temporary and must never be copied into tickets or logs.
+ChatGPT has read and updated a hosted Page, replied and resolved a thread. A separate webhook test reached the originating chat. Personal Claude read the same saved revision and resolved conversation. Claude writes, Claude event delivery and a separate Codex cloud runtime remain unverified.
 
-This fork is public. Keep credentials, account IDs, owner identity, artifact contents, real feedback, private logs and generated configuration out of Git.
+The built-in library is the index. Stable links use /a/<id>. Local files stay separate until published. The owner signs into the library and frame hosts through Access. MCP uses a separate OAuth grant per connection.
+
+This fork is public. Keep credentials, account IDs, owner identity, artifact contents, real feedback, private logs, signed frame addresses and generated deployment configuration out of Git.

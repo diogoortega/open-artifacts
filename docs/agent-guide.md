@@ -1,5 +1,7 @@
 # How agents use Open Artifacts
 
+**Hosted fork** · Use the [remote workflow](../planning/agents.md) and [hosted skill](../skills/hosted-artifacts/SKILL.md) for shared URLs. Read files before conditional writes and verify replies with all threads included. The local skill below targets a different library.
+
 [中文](agent-guide.zh-CN.md)
 
 This guide is a fast, practical reference for **AI agents** (and people wiring up agent workflows) on how to decide when to make an Open Artifacts, call the tools or CLI, handle comments, and avoid common mistakes.

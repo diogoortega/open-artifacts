@@ -1,5 +1,7 @@
 # Open Artifacts
 
+> **定制分支 custom** · 请先阅读[部署与规划](planning/README.md)、[代理操作指南](planning/agents.md)和[托管 MCP 技能](skills/hosted-artifacts/SKILL.md)。main 分支与上游同步。
+
 [English](README.md) · 简体中文 · [日本語](README.ja.md)
 
 > **前身是 `baoyu-design`。** 本项目由 [baoyu-design](https://github.com/JimLiu/baoyu-design)（旧地址会自动跳转到这里）

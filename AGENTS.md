@@ -1,6 +1,10 @@
 # Notes for coding agents
 
-Fork maintainers should read [planning](planning/README.md) for deployment status, changes, and upgrades.
+## Private library fork
+
+Start with [planning](planning/README.md). For hosted links and feedback, follow the [agent runbook](planning/agents.md) and [hosted skill](skills/hosted-artifacts/SKILL.md). Use the hosted MCP connection for shared work. The local daemon has separate files. Never put real feedback, signed URLs or credentials in this public fork.
+
+For server work read [deployment](planning/deployment.md), [status](planning/status.md) and [upgrade checks](planning/upgrades.md). Keep the [skill contract](planning/skills.md) and tool guides in sync. The following upstream development notes apply within those constraints.
 
 Open Artifacts is an open, local-first platform that lets any coding agent produce live, editable, commentable artifacts
 (slides, UI designs, design systems, whiteboards, spreadsheets, data dashboards, docs, and animated films) stored as
@@ -65,9 +69,8 @@ Tests must pass on both platforms. See "Tests that also run on Windows" in `docs
 
 ## Git workflow
 
-- Commit changes proactively as you complete milestones rather than leaving finished work uncommitted.
-- Once a task is complete and verified, proactively merge the changes into `main`.
-- When merging into `main`, squash all commits for the task into a single commit on `main` (e.g. `git merge --squash <branch>` and commit), keeping any `Co-authored-by` trailers.
+- Keep main as a fast-forward mirror of upstream/main. Work on custom or a topic branch based on custom. Target custom for fork reviews and pushes.
+- Review git status and diffs, stage only intended files, test and record milestones in planning/status.md. Follow planning/upgrades.md for upstream merges. Never merge fork patches into main.
 
 ## Issue attribution
 
