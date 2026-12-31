@@ -153,7 +153,15 @@ export async function fetchClientMetadata(clientId: string, deps: CimdDeps): Pro
       if (bad) throw refused(`has a redirect URI that ${bad}.`);
     }
     const method = record.token_endpoint_auth_method;
-    if (method !== undefined && method !== 'none') throw refused('describes a confidential client; only public clients (token_endpoint_auth_method "none") are supported.');
+    // ChatGPT advertises two modes in its stable document. This server supports only
+    // the public PKCE flow. Never infer that mode from private_key_jwt alone.
+    const chatGptPublic =
+      clientId === 'https://chatgpt.com/oauth/client.json' &&
+      method === 'private_key_jwt' &&
+      Array.isArray(record.token_endpoint_auth_methods_supported) &&
+      record.token_endpoint_auth_methods_supported.includes('none') &&
+      uris.every((uri) => uri === 'https://chatgpt.com/connector_platform_oauth_redirect');
+    if (method !== undefined && method !== 'none' && !chatGptPublic) throw refused('describes a confidential client; only public clients (token_endpoint_auth_method "none") are supported.');
     if (Array.isArray(record.grant_types) && !record.grant_types.includes('authorization_code')) throw refused('does not use the authorization_code grant.');
     const name = typeof record.client_name === 'string' ? cleanName(record.client_name) : '';
     let clientUri: string | null = null;

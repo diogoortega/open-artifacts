@@ -448,6 +448,20 @@ describe('client metadata documents', () => {
     lookup: async () => ['93.184.216.34'],
   });
 
+  it('accepts ChatGPT public-client mode only with the explicit method and exact callback', async () => {
+    const id = 'https://chatgpt.com/oauth/client.json';
+    const meta = {
+      token_endpoint_auth_method: 'private_key_jwt',
+      token_endpoint_auth_methods_supported: ['none', 'private_key_jwt'],
+      redirect_uris: ['https://chatgpt.com/connector_platform_oauth_redirect'],
+    };
+    assert.deepEqual((await fetchClientMetadata(id, serving(doc(id, meta)))).redirectUris, meta.redirect_uris);
+    await assert.rejects(fetchClientMetadata(id, serving(doc(id, { ...meta, token_endpoint_auth_methods_supported: ['private_key_jwt'] }))), /public/);
+    await assert.rejects(fetchClientMetadata(id, serving(doc(id, { ...meta, redirect_uris: ['https://other.example/cb'] }))), /public/);
+    const other = 'https://other.example/client.json';
+    await assert.rejects(fetchClientMetadata(other, serving(doc(other, meta))), /public/);
+  });
+
   it('reads a good document', async () => {
     const id = 'https://c.example/client.json';
     const meta = await fetchClientMetadata(id, serving(doc(id)));

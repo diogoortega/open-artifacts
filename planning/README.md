@@ -1,6 +1,6 @@
 # Private artifact library
 
-**Deployed to InfoTech AI.** The [library](https://artifacts.dioo.dev/) and frame hosts require owner-only Cloudflare Access. Signed-out checks and owner login passed. Interactive rendering and comment persistence passed in the desktop browser. Cloud MCP connection and event delivery are pending.
+**Deployed to InfoTech AI.** The [library](https://artifacts.dioo.dev/) and frame hosts require owner-only Cloudflare Access. Signed-out checks and owner login passed. Interactive rendering and comment persistence passed in the desktop browser. ChatGPT OAuth, cloud comment retrieval and webhook delivery passed.
 
 - [Status and change log](status.md)
 - [Deployment and privacy checks](deployment.md)
