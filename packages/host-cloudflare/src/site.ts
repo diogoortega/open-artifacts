@@ -35,6 +35,7 @@
  * {@link SiteServices} lets a test add routes or a handler asked first.
  */
 
+import { ACCESS_RETURN, primeFrame, returnToApp } from './frame-access.ts';
 import { SHELL_PARAMS, SITE_TYPE_ROUTES, adoptLegacyFetchPath, siteTypePagePath, withLegacyMarker, type DaemonHealth } from '@openartifactsai/protocol';
 import {
   AccessCache,
@@ -470,6 +471,8 @@ export class Site {
     // name of the zone here too (`login.example.com`), and a Custom Domain or `workers.dev` name that is not the app
     // origin's is no better. A content host goes to its room; anything else is refused before any handler.
     const host = hostKindOf(this.config, url.host, url.protocol.slice(0, -1));
+    if (stringVars(this.env).OA_ACCESS_FRAMES === '1' && request.method === 'GET' && url.pathname === ACCESS_RETURN &&
+        (host.kind === 'content' || host.kind === 'page')) return returnToApp(this.config, host.id, host.kind === 'page');
     if (host.kind === 'content') response = await this.#content(request, host.id);
     // A page host: the page artifact's object, which checks the opaque part; a name this site does not answer without pages.
     else if (host.kind === 'page') response = this.pages ? await this.#content(request, host.id) : wrongHostResponse({ kind: 'stray', host: url.host });
@@ -576,9 +579,20 @@ export class Site {
       waitUntil: (promise) => exec.waitUntil(promise),
       ...(plugins ? { plugins } : {}),
     };
-    if (!plugins) return this.#appAnswer(request, ctx);
+    const answer = async () => {
+      if (stringVars(this.env).OA_ACCESS_FRAMES !== '1' || !new URL(request.url).pathname.startsWith('/a/')) return this.#appAnswer(request,ctx);
+      const pageFor = ctx.pageFor;
+      let frame: {id:string; user:string; page:boolean} | undefined;
+      ctx.pageFor = async (artifact, principal, role) => {
+        if (principal.kind === 'user') frame = {id:artifact.id,user:principal.id,page:artifact.type===PAGE_TYPE};
+        return pageFor(artifact,principal,role);
+      };
+      const response = await this.#appAnswer(request,ctx);
+      return frame ? primeFrame(request,response,this.config,frame.id,frame.user,frame.page,await this.catalog.siteEpoch()) : response;
+    };
+    if (!plugins) return answer();
     try {
-      return await this.#appAnswer(request, ctx);
+      return await answer();
     } finally {
       // Event handlers and audit writes the request started run on after the answer.
       exec.waitUntil(plugins.idle());
