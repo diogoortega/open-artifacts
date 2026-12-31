@@ -9,11 +9,11 @@ Use the connected site's tools. A local daemon has a separate library. Follow th
 
 ## Artifact
 
-For an existing link, read its manifest with action read and url, then read the affected paths. Reuse the returned url. Publish only changed files with if_match keyed by path using fresh sha256 values (null for new files). On conflict, reread and merge. Verify saved files and behavior before reporting success. For new work use quickstart, publish with type_url once, then follow the returned instructions. Share only view_url.
+For an existing link, read its manifest with action read and url, then read the affected paths. Reuse the returned url. Publish only changed files with if_match keyed by path using fresh sha256 values (null for new files). On conflict, reread and merge. Check last_agent_edit on an owner manifest read. Verify saved files and behavior before reporting success. For new work use quickstart, publish with type_url once, then follow the returned instructions. Share only view_url.
 
 ## ArtifactComments
 
-Read with url and all:true to include resolved threads. Match the requested thread_id. Verify changes first, reply once with text, then resolve only when authorized. Read back the thread to confirm. For push, first use Artifact read on this connection. Subscribe to artifact.feedback if available and filter by artifact ID in the task. Only directed feedback triggers delivery. One consumer receives it. Never poll as a fallback without consent.
+Use the hosted MCP connection for attributed writes. Never post as the browser user. When asked to start a thread, use action create with url and text. Verify messages[0].name and from. Read with url and all:true to include resolved threads. Match the requested thread_id. Verify changes first, reply once with text, then resolve only when authorized. Read back the thread to confirm. For push, first use Artifact read on this connection. Subscribe to artifact.feedback if available and filter by artifact ID in the task. Only directed feedback triggers delivery. One consumer receives it. Never poll as a fallback without consent.
 
 ## ArtifactData
 

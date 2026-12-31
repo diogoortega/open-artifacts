@@ -1,5 +1,7 @@
 # The agent tools
 
+Hosted fork with OA_MCP_ATTRIBUTION=1 · ArtifactComments create takes url and text for a new thread. The grant supplies the agent label for comments and edits. The owner sees last_agent_edit on manifest reads. Browser posts use the human identity.
+
 **Fork option** · With OA_MCP_SKILLS=1 the host pairs tools with a [Markdown skill](../../planning/skills.md). Discover it using skills/list, skills/get and resources/read. A successful result includes the relevant excerpt in skill.instructions. Errors and feedback messages retain their existing formats.
 
 [中文](tools.zh-CN.md)

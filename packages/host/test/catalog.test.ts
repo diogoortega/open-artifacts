@@ -371,7 +371,7 @@ test('findAgentUser: the token with its user, groups and OAuth grant, in the cas
   assert.equal(await catalog.findAgentUser(linked.refreshToken), undefined);
 
   await catalog.driver.run('INSERT INTO oauth_grants (token_id, client_id, user_id, resource, created_at) VALUES (?, ?, ?, ?, ?)', [linked.token.id, 'client', id, 'https://app.example/mcp', clock.toISOString()]);
-  assert.deepEqual((await catalog.findAgentUser(linked.accessToken))?.grant, { userId: id, resource: 'https://app.example/mcp' });
+  assert.deepEqual((await catalog.findAgentUser(linked.accessToken))?.grant, { clientId: 'client', userId: id, resource: 'https://app.example/mcp' });
 
   advance(HOUR + 1);
   assert.equal(await catalog.findAgentUser(linked.accessToken), undefined, 'expired');

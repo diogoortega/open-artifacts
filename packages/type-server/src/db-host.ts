@@ -58,7 +58,7 @@ import {
   type DbWriteResponse,
   type ServerEvents,
 } from '@openartifactsai/runtime/http-api';
-import { AGENT_AUTHOR, COMMENTS_FILE, CommentStore, agentView, pageAnnotation, type AgentViewOptions, type Author, type CommentLock, type MessageReaction, type Thread } from '@openartifactsai/server-sdk/comments';
+import { agentAuthor, COMMENTS_FILE, CommentStore, agentView, pageAnnotation, type AgentViewOptions, type Author, type CommentLock, type MessageReaction, type Thread } from '@openartifactsai/server-sdk/comments';
 import { ANNOTATION_LIMITS, type WakeSender } from '@openartifactsai/protocol';
 import { DB_DIR, DbStore, docPathsOf, docSha256, splitPath } from '@openartifactsai/server-sdk/db';
 import { clearAsking, countEdits, resetEdits } from './agent.ts';
@@ -899,13 +899,18 @@ export class DbHost {
           // A thread without `agent` was not sent to the agent, which writes there only when asked to in the conversation.
           sent_tracked: true,
         };
+      case 'open-artifacts.comments.create': {
+        const thread = await this.writeComment(() => this.comments.create({ text: args.text, author: agentAuthor(args.agentName), label: 'Whole artifact' }));
+        this.commentsChanged();
+        return { thread: agentView(thread, this.agentViewOptions()) };
+      }
       case 'open-artifacts.comments.reply': {
-        const { thread } = await this.writeComment(() => this.comments.addMessage(args.thread_id, { ...AGENT_AUTHOR }, args.text, { resolve: !!args.resolve }));
+        const { thread } = await this.writeComment(() => this.comments.addMessage(args.thread_id, agentAuthor(args.agentName), args.text, { resolve: !!args.resolve }));
         this.commentsChanged();
         return { thread: agentView(thread, this.agentViewOptions()) };
       }
       case 'open-artifacts.comments.resolve': {
-        const thread = await this.writeComment(() => this.comments.setResolved(args.thread_id, !args.reopen, { ...AGENT_AUTHOR }));
+        const thread = await this.writeComment(() => this.comments.setResolved(args.thread_id, !args.reopen, agentAuthor(args.agentName)));
         this.commentsChanged();
         return { thread: agentView(thread, this.agentViewOptions()) };
       }

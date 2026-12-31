@@ -32,6 +32,7 @@ export interface McpConfig {
   /** The authorization server's issuer: the app origin. */
   issuer: string;
   hostedSkills?: boolean;
+  attribution?: boolean;
   /** Browser origins let in besides the app origin (`OA_MCP_ORIGINS`). */
   origins: string[];
   clients: PreregisteredClient[];
@@ -248,6 +249,7 @@ export function parseMcpConfig(env: Record<string, string | undefined>, config: 
   return {
     resource: `${config.appOrigin}${MCP_PATH}`,
     issuer: config.appOrigin,
+    ...(env.OA_MCP_ATTRIBUTION === '1' ? { attribution: true } : {}),
     ...(env.OA_MCP_SKILLS === '1' ? { hostedSkills: true } : {}),
     origins,
     clients,

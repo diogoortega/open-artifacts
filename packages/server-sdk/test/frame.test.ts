@@ -356,6 +356,13 @@ describe('frame-host', () => {
     assert.equal((await action('open-artifacts.comments.read', { all: true })).threads.length, 1);
   });
 
+  it('keeps different agent names on a new thread and reply', async () => {
+    const note = await action('open-artifacts.comments.create', { agentName: 'Codex', text: 'Review' });
+    const answer = await action('open-artifacts.comments.reply', { agentName: 'Claude', thread_id: note.thread.id, text: 'Done' });
+    assert.deepEqual(answer.thread.messages.map((m: { from: string; name: string }) => [m.from, m.name]), [['agent', 'Codex'], ['agent', 'Claude']]);
+    assert.equal(note.thread.agent, undefined);
+  });
+
   it("comments: a person's message can assign its thread, and the page reads who", async () => {
     const created = await capCall('comments', 'create', { anchor: { slide: 's2' }, text: 'Book the bus, @Ana', label: 'Slide 2', assignee: 'Ana' });
     const threadId = created.result.threadId;

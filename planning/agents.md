@@ -23,9 +23,23 @@ Start on [custom](https://github.com/diogoortega/open-artifacts/tree/custom). Th
 
 5. On conflict, inspect current and written, reread, merge other agents' changes and retry only outstanding edits. Never force overwrite. Read back the saved revision. Use supported checks from actions. Test the live controls through an authorized browser when available. Clearly separate file checks from visual verification. Keep the stable view_url.
 6. If asked, use ArtifactComments reply with url, thread_id and text describing the verified change. Check replied and any note. If delivery is uncertain, reread before retrying. Resolve the same thread only after confirming the reply and the requested outcome. Read again with all true. Confirm one reply and resolved status. Leave unrelated threads alone.
-7. For handoff, give the next agent the stable link, changed paths, verified behavior, pending threads and any checks still needed. Have it reread before editing. A generic agent label on a comment does not identify a particular client.
+7. For handoff, give the next agent the stable link, changed paths, verified behavior, pending threads and any checks still needed. Have it reread before editing. For new hosted MCP comments check messages[].from and messages[].name. Earlier generic replies cannot reliably be assigned to a specific client.
 
 For a **new** artifact use Artifact quickstart with intent, then publish with the returned type_url and title once. Follow the returned type instructions and use the new url for all writes. For shared live data, use ArtifactData where the type supports it. Page networking on this deployment is self-only. Do not embed private API keys.
+
+## Attribution
+
+Use the hosted OAuth connection for edits and comments. Never fall back to writing through the owner’s browser. For local Codex the server name is hosted-artifacts. Installation and login on this Mac were verified. An already-running thread may have a stale tool list. Reload MCP tools or start a fresh session. Refresh connector tools in other clients if create is missing.
+
+To start a new thread when requested, call ArtifactComments with the following shape. No author field is accepted as evidence of identity.
+
+```json
+{"action":"create","url":"open-artifacts://artifact/<id>","text":"<comment>"}
+```
+
+Read back with all true and verify from is agent and name is the expected client. A whole-artifact comment does not dispatch a wake. For an existing thread use reply with thread_id. For a thread that was never sent to the agent, pass asked_in set to chat only when the person explicitly requested it in the conversation.
+
+Codex, Claude and ChatGPT are separate OAuth client identities. Other clients display MCP agent. These are client labels, not proof of a model or individual thread. A shared client grant has one label. Check the owner manifest’s last_agent_edit or reload and open Artifact options to see the last recorded agent edit. Browser changes, direct file sync and older activity are outside this log. Pages have no version snapshots. Do not edit comments.json or rewrite earlier authors.
 
 ## Feedback without polling
 

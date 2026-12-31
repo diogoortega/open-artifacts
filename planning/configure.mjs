@@ -24,7 +24,7 @@ Object.assign(config, {
     OA_APP_ORIGIN: 'https://artifacts.dioo.dev',
     OA_CONTENT_ORIGIN: 'https://{id}-oa.' + zone,
     OA_AUTH: JSON.stringify([{kind:'cloudflare-access',teamDomain:'https://' + team,aud}]), OA_SIGNUP: 'owners-only', OA_PUBLIC_ACCESS: 'false', OA_GUESTS: 'false',
-    OA_SHARE_PEOPLE: 'none', OA_PAGE_NETWORK: 'self', OA_ACCESS_FRAMES: '1', OA_MCP_EVENTS: 'webhook', OA_MCP_SKILLS: '1'
+    OA_SHARE_PEOPLE: 'none', OA_PAGE_NETWORK: 'self', OA_ACCESS_FRAMES: '1', OA_MCP_EVENTS: 'webhook', OA_MCP_SKILLS: '1', OA_MCP_ATTRIBUTION: '1'
   }
 });
 if (process.argv.includes('--routes-after-access')) {

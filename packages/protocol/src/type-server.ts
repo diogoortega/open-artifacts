@@ -284,7 +284,7 @@ export const PREVIEW_ACTION = 'open-artifacts.preview';
  * server owns those stores. Other names are the type's own (`check`,
  * `upload`…). An unknown name answers 404 `unknown_action`.
  */
-export const RESERVED_ACTIONS = ['open-artifacts.db.read', 'open-artifacts.db.write', 'open-artifacts.comments.read', 'open-artifacts.comments.reply', 'open-artifacts.comments.resolve'] as const;
+export const RESERVED_ACTIONS = ['open-artifacts.db.read', 'open-artifacts.db.write', 'open-artifacts.comments.read', 'open-artifacts.comments.create', 'open-artifacts.comments.reply', 'open-artifacts.comments.resolve'] as const;
 
 /** A reserved action name. */
 export type ReservedAction = (typeof RESERVED_ACTIONS)[number];

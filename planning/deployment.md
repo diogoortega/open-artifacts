@@ -37,6 +37,10 @@ The site advertises webhook delivery only. The local Codex plugin does not regis
 
 Use Artifact with action read on a disposable Page through the subscribing connection, or publish one with it. ArtifactComments alone does not register a Page. The subscription covers the connection. Filter by artifact ID inside the task. Subscribe to artifact.feedback, verify the signed callback challenge and renewal, then use Send to agent. Check one delivery, one revision, a reply and resolution. A saved comment alone does not trigger delivery. Check retries and deduplication. Distinguish an automation run from waking the originating thread. Stop the test task. Use a disposable connection for revocation tests.
 
+## Agent attribution
+
+OA_MCP_ATTRIBUTION=1 enables the hosted create action and client attribution. Ship the matching host, type server, Page actions and Shell together. Rebuild the Shell before the Worker. Reuse the existing OAuth grants and audit table. No storage migration is needed. The owner sees the latest mcp.edit entry after reload. Disable this flag to revert tool behavior. Existing comments and audit entries persist. Test a new thread on a disposable Page with two different grants. Confirm that providing an author argument cannot override the grant.
+
 ## Hosted guide release
 
 The generated Worker config enables OA_MCP_SKILLS=1. Check older ignored configs for this variable. Rebuild in deploy/cloudflare and run the dry run in step 4 before deploying the same config. Keep the existing bindings and secrets. Verify discovery, the anonymous 401, browser redirects and the authenticated skill result. See [client setup](agents.md) for both OAuth connectors and the event test shutdown procedure.

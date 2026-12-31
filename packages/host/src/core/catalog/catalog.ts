@@ -2301,9 +2301,9 @@ export class Catalog {
    * came from (`null` for a Link's), in one query: what a Bearer request needs to know who it is. Undefined for a token
    * that is unknown, revoked or expired, and when the user is disabled.
    */
-  async findAgentUser(accessToken: string): Promise<{ token: AgentTokenRecord; user: UserRecord; groups: string[]; grant: { userId: string; resource: string } | null } | undefined> {
-    const row = await this.driver.get<UserRow & { groups_json: string | null; g_user: string | null; g_resource: string | null } & { [K in AgentTokenColumn as `t_${K}`]: AgentTokenRow[K] }>(
-      `SELECT u.*, ${AGENT_TOKEN_AS_T}, g.user_id AS g_user, g.resource AS g_resource FROM agent_tokens t JOIN users u ON u.id = t.user_id LEFT JOIN oauth_grants g ON g.token_id = t.id WHERE t.token_hash = ? AND t.revoked_at IS NULL AND t.access_expires_at > ? AND u.disabled_at IS NULL`,
+  async findAgentUser(accessToken: string): Promise<{ token: AgentTokenRecord; user: UserRecord; groups: string[]; grant: { clientId: string; userId: string; resource: string } | null } | undefined> {
+    const row = await this.driver.get<UserRow & { groups_json: string | null; g_client: string | null; g_user: string | null; g_resource: string | null } & { [K in AgentTokenColumn as `t_${K}`]: AgentTokenRow[K] }>(
+      `SELECT u.*, ${AGENT_TOKEN_AS_T}, g.client_id AS g_client, g.user_id AS g_user, g.resource AS g_resource FROM agent_tokens t JOIN users u ON u.id = t.user_id LEFT JOIN oauth_grants g ON g.token_id = t.id WHERE t.token_hash = ? AND t.revoked_at IS NULL AND t.access_expires_at > ? AND u.disabled_at IS NULL`,
       [await sha256Hex(accessToken), this.#iso()],
     );
     if (!row) return undefined;
@@ -2312,7 +2312,7 @@ export class Catalog {
       token: toAgentToken(token),
       user: toUser(row),
       groups: parseJson<string[]>(row.groups_json ?? null, []),
-      grant: row.g_user !== null && row.g_resource !== null ? { userId: row.g_user, resource: row.g_resource } : null,
+      grant: row.g_client !== null && row.g_user !== null && row.g_resource !== null ? { clientId: row.g_client, userId: row.g_user, resource: row.g_resource } : null,
     };
   }
 

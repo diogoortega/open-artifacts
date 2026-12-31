@@ -74,6 +74,8 @@ export interface GuestPrincipal {
 
 /** An agent acting for a user with an agent token. */
 export interface AgentPrincipal {
+  /** Display name derived from a hosted OAuth grant, never from tool input. */
+  clientAuthor?: string;
   kind: 'agent';
   /** The agent token's id. */
   id: string;

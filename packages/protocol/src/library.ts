@@ -1337,6 +1337,7 @@ export interface EmbedResponse {
  * object. The Shell reads it from `window.__OPEN_ARTIFACTS_BOOT__`.
  */
 export interface ShellBoot {
+  lastAgentEdit?: { name: string; at: string };
   /** The same Shell served by a type server for CLI and LAN visits, without the daemon library. */
   typeServer?: { role: 'owner' | 'editor' | 'commenter' | 'viewer'; invite?: string; sharePath?: string };
   id: string;

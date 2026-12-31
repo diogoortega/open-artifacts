@@ -1,5 +1,7 @@
 # How agents use Open Artifacts
 
+Hosted fork with OA_MCP_ATTRIBUTION=1 · ArtifactComments create takes url and text for a new thread. The grant supplies the agent label for comments and edits. The owner sees last_agent_edit on manifest reads. Browser posts use the human identity.
+
 **Hosted fork** · Use the [remote workflow](../planning/agents.md) and [hosted skill](../skills/hosted-artifacts/SKILL.md) for shared URLs. Read files before conditional writes and verify replies with all threads included. The local skill below targets a different library.
 
 [中文](agent-guide.zh-CN.md)

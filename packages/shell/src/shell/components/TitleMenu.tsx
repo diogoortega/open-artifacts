@@ -325,6 +325,9 @@ export function TitleMenu() {
             {t('updated', { when: ago(updatedAt) || t('never') })}
           </span>
         </MenuLabel>
+        {boot.lastAgentEdit ? (
+          <MenuLabel>{t('lastAgentEdit', { name: boot.lastAgentEdit.name, when: ago(boot.lastAgentEdit.at) })}</MenuLabel>
+        ) : null}
         {artifact?.template ? (
           <MenuLabel>
             <span data-testid="made-with-template" className="flex max-w-72 items-start gap-2 [overflow-wrap:anywhere]">

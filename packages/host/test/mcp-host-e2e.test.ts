@@ -66,7 +66,7 @@ describe('remote MCP on a Node host, end to end', () => {
       env: { dataDir: join(dir, 'data'), port, bind: '127.0.0.1', assetsDir: assets },
       uiDir,
       log: () => undefined,
-      mcp: { config: parseMcpConfig({ OA_OAUTH_CLIENTS: JSON.stringify([{ client_id: 'e2e', client_name: 'E2E client', redirect_uris: [REDIRECT] }]) }, config) },
+      mcp: { config: parseMcpConfig({ OA_MCP_ATTRIBUTION: '1', OA_OAUTH_CLIENTS: JSON.stringify([{ client_id: 'e2e', client_name: 'E2E client', redirect_uris: [REDIRECT] }]) }, config) },
     });
     const ada = await host.catalog.createUser({ name: 'Ada', email: 'ada@example.com', emailVerified: true });
     ownerId = ada.id;
@@ -151,6 +151,15 @@ describe('remote MCP on a Node host, end to end', () => {
     const comments = textOf(await client.callTool('ArtifactComments', { action: 'read', url }));
     assert.ok(!comments.error, JSON.stringify(comments));
     assert.ok(Array.isArray(comments.threads));
+    const note = textOf(await client.callTool('ArtifactComments', { action: 'create', url, text: 'Ready for review', agentName: 'Claude' }));
+    assert.ok(!note.error, JSON.stringify(note));
+    const first = note.thread as { id: string; messages: Array<{ from: string; name: string }> };
+    assert.equal(first.messages[0]?.from, 'agent');
+    assert.equal(first.messages[0]?.name, 'MCP agent');
+    const reply = textOf(await client.callTool('ArtifactComments', { action: 'reply', url, text: 'Confirmed', thread_id: first.id, asked_in: 'chat' }));
+    assert.equal(reply.replied, true);
+    const latest = textOf(await client.callTool('Artifact', { action: 'read', url }));
+    assert.equal((latest.last_agent_edit as { name: string }).name, 'MCP agent');
 
     await host.rooms.typeApi.wake(id, { requests: [{ id: 'req-1', text: 'Group the sticky notes by theme' }] });
     const woke = await client.callTool('Artifact', { action: 'read', url });
@@ -179,7 +188,7 @@ describe('remote MCP on a Node host, end to end', () => {
     const firstVersions = first.versions as Array<{ n: number; author: { kind: string; name: string }; files: Array<{ path: string; op: string }>; open?: boolean; current?: boolean }>;
     const published = firstVersions[0]!;
     assert.equal(published.author.kind, 'agent');
-    assert.equal(published.author.name, 'E2E client');
+    assert.equal(published.author.name, 'MCP agent', 'an unrecognized client does not choose its display identity');
     assert.deepEqual(published.files, [{ path: 'project/Board.html', op: 'added' }]);
     assert.equal(published.current, true);
     assert.equal(published.open, true, 'the newest version may still take its author\'s next writes');

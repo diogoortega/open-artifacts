@@ -1,5 +1,7 @@
 # Open Artifacts plugins
 
+Hosted fork with OA_MCP_ATTRIBUTION=1 · ArtifactComments create takes url and text for a new thread. The grant supplies the agent label for comments and edits. The owner sees last_agent_edit on manifest reads. Browser posts use the human identity.
+
 For the private hosted library, use a remote OAuth connector and the [hosted skill](../skills/hosted-artifacts/SKILL.md). See [client setup](../planning/agents.md). Local plugin installation alone does not configure hosted access.
 
 One skill, `open-artifacts`, and a plugin for each agent app that carries it. Every plugin runs the same local

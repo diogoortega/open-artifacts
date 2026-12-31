@@ -29,6 +29,7 @@
   "unpin": "고정 해제",
   "open": "열기",
   "save": "저장",
+  "lastAgentEdit": "마지막 에이전트 편집: {name} · {when}",
   "updated": "업데이트: {when}",
   "pinned": "고정됨",
   "unpinned": "고정 해제됨",

@@ -53,6 +53,7 @@ import { HostFeedbackEvents, type EventStreamOptions } from './events.ts';
 import { authorizationServerMetadata, bearerChallenge, MCP_SCOPES, OAUTH_PATHS, protectedResourceMetadata } from './metadata.ts';
 import { MCP_HARNESS, MCP_USE_MARK_MS, mcpOAuthRoutes, type RegistrationRate } from './oauth.ts';
 import type { McpServices } from './services.ts';
+import { clientAuthor } from './attribution.ts';
 import { withHostedSkills } from './hosted-skills.ts';
 import { HostTools } from './tools.ts';
 import { McpWebhooks } from './webhooks.ts';
@@ -146,7 +147,7 @@ async function mcpAgent(request: Request, ctx: BaseCtx, config: McpConfig): Prom
   if (token.harness !== MCP_HARNESS || !grant || grant.resource !== config.resource || grant.userId !== token.userId) return null;
   const now = ctx.now().getTime();
   if (!token.usedAt || now - Date.parse(token.usedAt) >= MCP_USE_MARK_MS) await catalog.markAgentTokenUsed(token.id);
-  return { kind: 'agent', id: token.id, user: await userPrincipal(user, ctx, groups), label: token.label, harness: MCP_HARNESS, scopes: token.scopes, accessExpiresAt: token.accessExpiresAt };
+  return { kind: 'agent', id: token.id, user: await userPrincipal(user, ctx, groups), label: token.label, ...(config.attribution ? { clientAuthor: clientAuthor(grant.clientId) } : {}), harness: MCP_HARNESS, scopes: token.scopes, accessExpiresAt: token.accessExpiresAt };
 }
 
 /** Why `/mcp` refused the Bearer token sent: a Link token is named as one (it works on the Link API only). */

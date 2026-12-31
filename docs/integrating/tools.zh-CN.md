@@ -1,5 +1,7 @@
 # Agent 工具
 
+托管分支开启 OA_MCP_ATTRIBUTION=1 后，使用 ArtifactComments 的 create 操作，传入 url 和 text 即可发起讨论。评论与编辑使用授权客户端名称。所有者可通过 last_agent_edit 查看最近的代理编辑。浏览器评论使用登录用户的身份。
+
 **分支选项** · 开启 OA_MCP_SKILLS=1 后，托管端会将工具与 [Markdown 技能](../../planning/skills.md)关联。通过 skills/list、skills/get 和 resources/read 读取。成功结果中的 skill.instructions 提供对应步骤，错误和反馈消息的格式保持不变。
 
 [English](tools.md)

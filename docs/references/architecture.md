@@ -1,5 +1,7 @@
 # Architecture reference
 
+Hosted fork with OA_MCP_ATTRIBUTION=1 · ArtifactComments create takes url and text for a new thread. The grant supplies the agent label for comments and edits. The owner sees last_agent_edit on manifest reads. Browser posts use the human identity.
+
 Fork overlay: [hosted MCP skills](../../planning/skills.md) wraps the authenticated endpoint in packages/host/src/core/mcp/hosted-skills.ts. The protocol dispatches optional skill manifests in both eras. The local daemon remains separate.
 
 Load this reference when working across packages, daemon/Shell communication, MCP tools, hooks, hosting, or WASM crates.

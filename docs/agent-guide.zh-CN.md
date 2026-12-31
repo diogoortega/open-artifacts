@@ -1,5 +1,7 @@
 # Agent 使用指南
 
+托管分支开启 OA_MCP_ATTRIBUTION=1 后，使用 ArtifactComments 的 create 操作，传入 url 和 text 即可发起讨论。评论与编辑使用授权客户端名称。所有者可通过 last_agent_edit 查看最近的代理编辑。浏览器评论使用登录用户的身份。
+
 **托管分支** · 处理共享链接时使用[远程操作指南](../planning/agents.md)与[托管技能](../skills/hosted-artifacts/SKILL.md)。先读取文件，再按版本写入。检查回复时包含已解决的讨论。下方的本地技能使用独立的资料库。
 
 [English](agent-guide.md)

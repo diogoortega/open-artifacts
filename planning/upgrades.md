@@ -19,6 +19,10 @@ Before production updates, record the current Worker version and bindings privat
 
 During merges review the two hooks in packages/host-cloudflare/src/site.ts, the helper frame-access.ts and its matching test. The generated deployment sets OA_ACCESS_FRAMES=1. Disabling it removes the extra redirects but embedded login can then fail. Test a new Page with fresh frame hostnames and verify signed-out requests remain blocked. Check the upstream deployment guide before changing OAuth routes. Do not copy Cloudflare credentials into skills or project files.
 
+## Attribution patch
+
+Review the grant lookup in catalog.ts, mcp/attribution.ts and the hosted tool definitions in mcp/tools.ts. Keep the comment create action and agent names consistent in server-sdk/frame, type-server/db-host and the hosted tests. Verify the owner Shell boot and title menu plus all locales. Check agent identities against actual client IDs when providers change. Retest the browser human path and unchanged attribution on stale writes.
+
 ## Fork patch inventory
 
 - Keep the root agent instructions, branch policy and planning links. Discard any upstream instruction to merge fork changes into main.

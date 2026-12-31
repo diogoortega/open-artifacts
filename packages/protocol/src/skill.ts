@@ -76,7 +76,7 @@ const DESCRIPTION =
 
 const HEADING = '# Make an artifact: `/{{command}} <type or template> <what to make>`';
 
-const HOSTED = 'For a hosted artifact link, use the matching remote MCP connector and its hosted-artifacts skill when available. Read the current artifact before editing. This local workflow uses a separate library.';
+const HOSTED = 'For a hosted artifact link, use the matching remote MCP connector and its hosted-artifacts skill when available. Read the current artifact before editing. Use hosted ArtifactComments create for a requested new thread when available. Browser posts appear as the signed-in person. This local workflow uses a separate library.';
 
 const TYPED = `**Typed as a command, the words after this text end in an artifact, however small the request**, never in an answer in your
 reply (\`translate <one sentence>\` too). For a new one, first \`Artifact {action: "quickstart", type: "<first word>", intent: "<the rest>"}\`.`;

@@ -29,6 +29,7 @@
   "unpin": "Desafixar",
   "open": "Abrir",
   "save": "Salvar",
+  "lastAgentEdit": "Última edição por agente: {name} · {when}",
   "updated": "Atualizado {when}",
   "pinned": "Fixado",
   "unpinned": "Desafixado",

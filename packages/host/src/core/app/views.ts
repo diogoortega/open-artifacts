@@ -11,6 +11,7 @@ import { SIGN_IN_PATH, SIGN_OUT_PATH } from '../auth/routes.ts';
 import { httpError } from '../http.ts';
 import type { ArtifactAgent } from '../catalog/catalog.ts';
 import { DEFAULT_AGENT_NAME, liveAgentTokens, recentMcpToken } from '../link/owner-agent.ts';
+import { lastAgentEdit } from '../mcp/attribution.ts';
 import { MCP_HARNESS } from '../mcp/oauth.ts';
 import { siteUi } from '../plugins/hooks.ts';
 import { pageSiteName } from '../site-identity.ts';
@@ -259,7 +260,7 @@ export async function shellBoot(ctx: AppCtx, artifact: ArtifactRow, principal: P
   // the newest one, not the one the access lookup read; the owner's tokens are read once for both agent fields.
   const tokens = liveAgentTokens(ctx.catalog, artifact.ownerUser);
   const told = ctx.catalog.agentOf(artifact.id);
-  const [page, owner, agent, [latest], said] = await Promise.all([ctx.pageFor(artifact, principal, role), ctx.catalog.getUser(artifact.ownerUser), cloudAgent(ctx, artifact, role === 'owner', tokens, told), tokens, told]);
+  const [page, owner, agent, [latest], said, edit] = await Promise.all([ctx.pageFor(artifact, principal, role), ctx.catalog.getUser(artifact.ownerUser), cloudAgent(ctx, artifact, role === 'owner', tokens, told), tokens, told, role === 'owner' ? lastAgentEdit(ctx.catalog, artifact.id) : undefined]);
   // After `pageFor`: a published type's row it reads is what `typeInfo` answers from.
   const type = ctx.typeInfo(artifact.type);
   return {
@@ -269,6 +270,7 @@ export async function shellBoot(ctx: AppCtx, artifact: ArtifactRow, principal: P
     type: artifact.type,
     typeTitle: type?.title ?? artifact.type,
     root: '',
+    ...(edit ? { lastAgentEdit: edit } : {}),
     page: page.url,
     pageUrl: page.pageUrl,
     pageKind: 'server',

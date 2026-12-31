@@ -47,7 +47,7 @@ import {
 } from '@openartifactsai/protocol';
 import { SECURE_CONTEXT_SHIM } from '../secure-context.ts';
 import type { ArtifactRef, ServerAction } from '../serve.ts';
-import { AGENT_AUTHOR, COMMENTS_FILE, CommentStore, agentView, pageAnnotation, type AgentViewOptions, type Author, type Thread } from './comments.ts';
+import { agentAuthor, COMMENTS_FILE, CommentStore, agentView, pageAnnotation, type AgentViewOptions, type Author, type Thread } from './comments.ts';
 import { compileDbRules, dbAllows, meets, topicLevel, uploadLevel, userScopes, type DbRules } from './access.ts';
 import { DbStore, checkSpec, docPathsOf, newDocId, splitPath } from './db.ts';
 import type { Declaration } from './declaration.ts';
@@ -2270,11 +2270,20 @@ export const frameActions: Record<string, ServerAction> = {
       sent_tracked: true,
     }),
   },
+  'open-artifacts.comments.create': {
+    hidden: true,
+    run: (artifact, a) => {
+      const site = frameOf(artifact);
+      const thread = site.comments.create({ text: a.text, author: agentAuthor(a.agentName), label: 'Whole artifact' });
+      site.commentsChanged();
+      return { thread: agentView(thread, site.agentViewOptions()) };
+    },
+  },
   'open-artifacts.comments.reply': {
     hidden: true,
     run: (artifact, a) => {
       const site = frameOf(artifact);
-      const { thread } = site.comments.addMessage(a.thread_id, { ...AGENT_AUTHOR }, a.text, { resolve: !!a.resolve });
+      const { thread } = site.comments.addMessage(a.thread_id, agentAuthor(a.agentName), a.text, { resolve: !!a.resolve });
       site.commentsChanged();
       return { thread: agentView(thread, site.agentViewOptions()) };
     },
@@ -2283,7 +2292,7 @@ export const frameActions: Record<string, ServerAction> = {
     hidden: true,
     run: (artifact, a) => {
       const site = frameOf(artifact);
-      const thread = site.comments.setResolved(a.thread_id, !a.reopen, { ...AGENT_AUTHOR });
+      const thread = site.comments.setResolved(a.thread_id, !a.reopen, agentAuthor(a.agentName));
       site.commentsChanged();
       return { thread: agentView(thread, site.agentViewOptions()) };
     },
