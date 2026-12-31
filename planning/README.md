@@ -1,6 +1,6 @@
 # Private artifact library
 
-**Local build verified. No hosted deployment yet.** The target is the InfoTech AI account. Verify that it contains the intended zone before writing anything. The earlier account inventory did not show dioo.dev.
+**Deployed to InfoTech AI.** The [library](https://artifacts.dioo.dev/) and frame hosts require owner-only Cloudflare Access. Signed-out checks passed. Signed-in rendering and cloud event delivery still need verification.
 
 - [Status and change log](status.md)
 - [Deployment and privacy checks](deployment.md)

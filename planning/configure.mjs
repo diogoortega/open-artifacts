@@ -20,7 +20,7 @@ Object.assign(config, {
     ...(same ? {OA_CONTENT_SAME_SITE:'true', OA_SAME_SITE_PAGES:'true'} : {}),
     OA_APP_ORIGIN: 'https://artifacts.dioo.dev',
     OA_CONTENT_ORIGIN: 'https://{id}-oa.' + zone,
-    OA_SIGNUP: 'owners-only', OA_PUBLIC_ACCESS: 'false', OA_GUESTS: 'false',
+    OA_AUTH: '[]', OA_SIGNUP: 'owners-only', OA_PUBLIC_ACCESS: 'false', OA_GUESTS: 'false',
     OA_SHARE_PEOPLE: 'none', OA_PAGE_NETWORK: 'self', OA_MCP_EVENTS: 'webhook'
   }
 });

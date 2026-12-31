@@ -8,8 +8,15 @@
 - Passed 66 local host tests covering the library, OAuth, events and webhooks, plus nine Worker frame tests. No live cloud callback or sign-in has been tested.
 - Cloudflare connector repeatedly requested reauthentication. Stopped retries. Local Wrangler was signed out. No remote resources created.
 
+## Deployment · 2026-12-31
+
+- Confirmed dioo.dev active in InfoTech AI. Provisioned the open-artifacts D1 catalog and Worker with ROOMS and HUB. The build uses planning/plugins.mjs to bundle the upstream header-auth plugin. Only signed Access assertions for the library audience should establish browser identity. No owner-key fallback.
+- Deployed first without routes, then attached the library hostname. Automatic review flagged the original frame coverage gap. Created and verified a second Access application for the frame suffix, with one owner allow rule on each application. After explicit owner approval, added the proxied wildcard AAAA pointing to 100:: and attached only the scoped frame route.
+- Verified anonymous HTTPS requests to the index, a sample /a/ path, /mcp and both frame formats returned Access redirects. Verified workers.dev and preview URLs are disabled. The additional 30 local Worker config, plugin and hub tests passed. Local plugin startup accepted the production settings against a fake database.
+- Webhook mode is configured, with no live subscription. Signed-out /mcp returns a browser redirect ahead of the application's OAuth challenge. A cloud client needs a compatible authenticated connection through both layers. Do not treat a successful Worker deployment as proof of webhook delivery.
+
 ## Next checks
 
-1. Confirm zone ownership, content layout, deployment credentials and existing routes.
-2. Follow [deployment](deployment.md). Record the resulting commit, date, verification results and any rollback here. Keep service identifiers in private operations records.
-3. Test a disposable artifact from an eligible cloud conversation with the Mac disconnected. Document which conversation receives feedback, including failure and retry behavior.
+1. Confirm the owner can load the library, then render a harmless interactive Page on desktop and phone. Check that the Access redirects for dynamically named frames do not interrupt embedding.
+2. Confirm cloud client support for Access credentials during discovery, token exchange and calls. Do not enable Access Managed OAuth over the existing OAuth server without an integration design.
+3. Follow the [cloud feedback test](deployment.md#cloud-feedback-test). Record verification outcomes here. Keep service identifiers and signed URLs private.
