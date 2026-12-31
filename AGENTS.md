@@ -1,5 +1,7 @@
 # Notes for coding agents
 
+Fork maintainers should read [planning](planning/README.md) for deployment status, changes, and upgrades.
+
 Open Artifacts is an open, local-first platform that lets any coding agent produce live, editable, commentable artifacts
 (slides, UI designs, design systems, whiteboards, spreadsheets, data dashboards, docs, and animated films) stored as
 plain folders on disk.

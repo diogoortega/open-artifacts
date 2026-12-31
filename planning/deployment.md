@@ -1,0 +1,30 @@
+# Deployment runbook
+
+Read [hosting](../docs/hosting.md#page-artifacts-on-one-domain), [Cloudflare](../docs/hosting-cloudflare.md) and [events](../docs/integrating/mcp-events.md) at the checkout being deployed.
+
+## Routing decision
+
+Keep the library, sign-in, API, MCP and /a/<id> on artifacts.dioo.dev. The browser embeds each artifact on a separate hostname. Keep the two-site default whenever possible. A dedicated content domain avoids sharing the app's cookie boundary with arbitrary HTML. Avoid a content domain used by other sensitive apps.
+
+The owner selected dioo.dev for both. Set OA_CONTENT_ZONE=dioo.dev and add --allow-same-site-pages. The scoped route is *-oa.dioo.dev/* and must be checked against existing traffic. This enables both same-site settings. Pages still use separate hosts. Other services' domain-wide cookies can be exposed or overwritten. Keep HTTPS, owner-only access and self-only page networking. Custom published types remain disabled.
+
+## Prepare privately
+
+1. Confirm the account, plan, exact zone and existing DNS, certificates, Worker routes and Access policies. A suffix route such as *-oa.example.net/* still needs wildcard DNS. Never replace existing records or claim unrelated names. If the custom hostname is already set up, reconcile it before attaching a Worker custom domain.
+2. Create an Access self-hosted application for the full app hostname with an allow rule for only the verified owner's email. Check for overlapping policies. Do not enable bypass. Keep the built-in owner key as a second gate pending verified identity integration. Access login alone does not establish an Open Artifacts session.
+3. Build from the repository root with npm ci and npm run build, then repeat in deploy/cloudflare. Create a dedicated D1 database named open-artifacts if absent. Set CF_ACCOUNT_ID, OA_D1_ID and OA_CONTENT_ZONE in the local environment. Run node planning/configure.mjs from the root. It refuses to overwrite an existing ignored config. Archive the prior config privately before regeneration.
+4. In deploy/cloudflare run ./node_modules/.bin/wrangler deploy --dry-run -c wrangler.local.jsonc and inspect the output. The initial template disables workers.dev, previews and routes. Verify the Worker name is unused before first deployment. Deploy without routes, then set independent random OA_SIGNING_KEYS and OA_OWNER_KEY via Wrangler secrets as described upstream. Back them up privately.
+5. After Access and DNS review, regenerate with --routes-after-access for the first route attachment. Preserve the same content choice. Review every route before deploying. On upgrades preserve the approved routes. The generator does not create Access policies or DNS records itself.
+6. Verify anonymous and other-account requests cannot read library, artifact, files, API or MCP. Check direct frame requests without valid authorization, token expiry and revocation. Frame URLs are bearer capabilities. An Access policy on the library does not automatically cover frames. If full edge authentication is required on frames, test it in Safari and desktop before use. Do not loosen authentication to fix embedding.
+
+## Cloud feedback test
+
+The site advertises webhook delivery only. The local Codex plugin does not register a cloud subscription. Connect an eligible cloud client to /mcp with owner-approved OAuth and comments permission. Confirm the client can authenticate through Access for discovery, token exchange and tool calls. If it cannot, stop and design an authenticated adapter. Never make /mcp public to get around Access.
+
+Create or read a disposable Page using the subscribing connection. Subscribe to artifact.feedback, verify the signed callback challenge and renewal, then use Send to agent. Check one delivery, one revision, a reply and resolution. A saved comment alone does not trigger delivery. Check retries and deduplication. Distinguish an automation run from waking the originating thread. Revoke the test connection and confirm access ends.
+
+Local regression command from the root:
+
+```sh
+node --import ./scripts/test-env.mjs --test packages/host/test/{app-library-cost,mcp-events,mcp-webhooks,mcp-oauth}.test.ts packages/host-cloudflare/test/frames.test.ts
+```
