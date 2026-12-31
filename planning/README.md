@@ -12,6 +12,8 @@
 
 ChatGPT has read and updated a hosted Page, replied and resolved a thread. A separate webhook test reached the originating chat. Personal Claude read the same saved revision and resolved conversation. Claude writes, Claude event delivery and a separate Codex cloud runtime remain unverified.
 
+The hosted skill is live. Claude returned the correct guide and matching digest on both artifact and comment reads. See [the skill contract](skills.md) for client behavior and verification.
+
 The built-in library is the index. Stable links use /a/<id>. Local files stay separate until published. The owner signs into the library and frame hosts through Access. MCP uses a separate OAuth grant per connection.
 
 This fork is public. Keep credentials, account IDs, owner identity, artifact contents, real feedback, private logs, signed frame addresses and generated deployment configuration out of Git.

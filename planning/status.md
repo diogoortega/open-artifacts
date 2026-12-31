@@ -40,6 +40,12 @@ Verified a fresh counter rendered automatically and incremented, then moved the 
 - Connected personal Claude through its published OAuth identity. Claude independently read the updated source and the resolved thread, including the reply. No client-specific server patch was needed for Claude.
 - Added the optional hosted skills overlay and [maintenance guide](skills.md). The local daemon and third-party hosts default to the previous behavior.
 
+## Hosted skill rollout · 2026-12-31
+
+Deployed fca9578c0 to the existing Worker with OA_MCP_SKILLS=1. The TypeScript check, guide freshness check, Worker dry run and 179 targeted tests passed. Anonymous MCP requests still returned 401, discovery returned 200 and the library, sample Page, frame, device link and authorization screen redirected to Access. No OAuth or storage migration was required.
+
+The existing personal Claude connection returned matching skill URIs and digests on live Artifact and ArtifactComments reads. The digest matched the committed bundle. Both excerpts were tool-specific. Native skills/list and skills/get were tested on the authenticated test host in both protocol eras. Client-side discovery and ChatGPT consumption of the new excerpts remain separate checks.
+
 ## Next checks
 
 1. Exercise a fresh login on a phone and after Access session expiry.
